@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.7 (precio del riesgo y penalización en el fitness)
+- **Versión:** 1.8 (tamaño de la mutación)
 - **Fecha:** 2026-12-22
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -120,10 +120,12 @@ Analogía con el Hill Climb: allá las 14 entradas describían el terreno que ve
 - ~243 parámetros (16·12 + 12 + 12·3 + 3).
 - **Evaluación (v1.2):** en cada vela se evalúa toda la población a la vez con `np.einsum`, pero las velas se recorren **una por una, en orden**. Las entradas 15 y 16 (posición y PnL no realizado) dependen de las decisiones anteriores de cada red, así que no se pueden calcular todas las velas de golpe. Las entradas 1–14 dependen solo del precio y la hora, y sí se precalculan una sola vez para toda la serie.
 
-### 6.3 Algoritmo genético (punto de partida)
+### 6.3 Algoritmo genético (punto de partida) (v1.8)
 
 - Población 150; elitismo top-5; selección por torneo (k=3).
-- Mutación gaussiana por peso con σ decreciente; cruce uniforme opcional (experimento).
+- Mutación gaussiana por peso, con σ de 0.1 a 0.02 bajando un porcentaje fijo por generación. Pesos iniciales con σ = 0.3.
+- La élite se vuelve a calificar en cada generación, con las ventanas nuevas.
+- Cruce uniforme opcional, apagado por defecto (experimento).
 - 300 generaciones como base.
 - **Ventanas aleatorias por generación:** cada generación evalúa a todos en las mismas K=4 ventanas de 3 meses, elegidas al azar dentro del periodo de desarrollo (equivale a la semilla de terreno por generación del Hill Climb). Así se evoluciona robustez y no memoria de una sola serie.
 
@@ -277,6 +279,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 3.1 — Entradas de la red | ✅ | `features.py`; coincide con una segunda implementación vela a vela, como en Pine. σ entre 0.9 y 1.1 en M15, M30 y H1. El RSI y la distancia a la EMA20 son casi la misma entrada (correlación 0.98): primera candidata a reemplazo si se itera en la Fase 5. Pendiente para la Fase 4: revisar el factor de la entrada 16 |
 | 2026-12-22 | Fase 3.2 — Red | ✅ | `network.py`: genoma de 243 números, pesos iniciales con σ = 0.3. El lote coincide exactamente con cada red por separado. Redes al azar en 4 ventanas de 3 meses de desarrollo: unas 830 operaciones y −6.5 % de mediana; ninguna de 150 gana en las 4 |
 | 2026-12-22 | Fase 4.1 — Fitness | ✅ | `fitness.py`. En 150 redes al azar, la nota media tiene correlación de −0.93 con el número de operaciones: al principio la evolución seleccionará sobre todo redes que operan poco. 1.9 s por generación, sin paralelizar |
+| 2026-12-22 | Fase 4.2 — Operadores genéticos | ✅ | `ga.py`. Al imitar redes maestras, la evolución acierta 78–83 % y la búsqueda al azar con igual esfuerzo 51–65 %. El cruce dio una mejora pequeña (1 a 3 puntos) en ese problema: vale la pena probarlo como experimento |
 
 ---
 
@@ -304,3 +307,4 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | v1.6: hora de Nueva York en las entradas 13–14 | La volatilidad sigue ese reloj todo el año: entre verano e invierno difiere 0.45 pips, contra 0.80 con UTC |
 | 2026-12-22 | v1.7: κ de 0.5 a 0.2 y λ de 0.5 a 0.1; MaxDD promedio entre ventanas | Con 0.5 y 0.5, una red que casi no opera (F = −0.3 %) superaba a una con Sharpe 1 (−1.7 %), y solo convenía arriesgar con Sharpe > 1.6. Con los nuevos valores el umbral es 0.52 |
 | 2026-12-22 | v1.7: penalización por inactividad proporcional, de hasta 10 % | El plan no fijaba su tamaño. No operar debe ser peor que la red al azar mediana (−7.5 %) |
+| 2026-12-22 | v1.8: mutación con σ de 0.1 a 0.02 | El plan no fijaba los valores. Con 0.1 el hijo cambia el 21 % de las decisiones del padre (explora) y con 0.02 el 5 % (afina). Con σ fijo en 0.3 los pesos crecen 10 veces y el resultado empeora |
