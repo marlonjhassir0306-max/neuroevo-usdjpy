@@ -76,7 +76,7 @@ Dukascopy ──►  data.py ──► features.py ──► backtest.py ◄─�
 - **Fuente:** Dukascopy, USD/JPY, velas **M15**, **BID y ASK** por separado. M30 y H1 se construyen agrupando M15 (v1.3).
 - **Rango:** 2015-01-01 → 2026-11-30.
 - **Hora de la vela:** marca su inicio. La vela M30 de las 10:00 se conoce completa a las 10:30.
-- **Limpieza:** fines de semana, huecos, velas sin ticks, cambios de horario (todo en UTC).
+- **Limpieza:** se quitan las velas registradas con el mercado cerrado (viernes 17:00 → domingo 17:00 NY). Los huecos **no se rellenan**: repetir el último precio hundiría el ATR. Una M30 o H1 incompleta se construye con las M15 que existan. Todo en UTC.
 - **Precio de ejecución:** compra al ASK, venta al BID (el spread sale de los datos, no se inventa).
 
 | Partición | Periodo | Uso |
@@ -261,6 +261,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Plan v1.2 | ✅ | Puerta 1 solo con validación, test en archivo aparte, evaluación vela a vela |
 | 2026-12-22 | Fase 0 — Entorno y repositorio | ✅ | Python 3.11, versiones fijas, paquete `neuroevo` instalable, 2 tests pasan |
 | 2026-12-22 | Fase 1.1 — Descarga de datos | ✅ | M15 BID y ASK 2015-01 → 2026-11, 286 archivos mensuales (46 sellados, sin abrir). En desarrollo: 199 503 velas por lado, sin duplicados ni ASK < BID |
+| 2026-12-22 | Fase 1.2 — Limpieza | ✅ | Tablas M15, M30 y H1 por partición. Las tres pasan el control de calidad. 27 velas con mercado cerrado quitadas; en días normales faltan 8 M15 en desarrollo y 6 en validación |
 
 ---
 
