@@ -8,7 +8,7 @@ Neuroevolución (algoritmo genético, sin backpropagation) de una red neuronal p
 
 ## Estado
 
-Fase 0 (entorno y repositorio). El plan completo y el registro de progreso están en [PLAN.md](PLAN.md).
+Fase 1 (datos): descarga terminada; sigue la limpieza. El plan completo y el registro de progreso están en [PLAN.md](PLAN.md).
 
 ## Instalación
 

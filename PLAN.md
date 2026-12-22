@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.2 (protección del test sellado y evaluación vela a vela)
+- **Versión:** 1.3 (se descarga solo M15; M30 y H1 se construyen a partir de ella)
 - **Fecha:** 2026-12-22
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -73,8 +73,9 @@ Dukascopy ──►  data.py ──► features.py ──► backtest.py ◄─�
 
 ## 5. Datos y particiones
 
-- **Fuente:** Dukascopy, USD/JPY, velas M15 y M30, **BID y ASK** por separado.
+- **Fuente:** Dukascopy, USD/JPY, velas **M15**, **BID y ASK** por separado. M30 y H1 se construyen agrupando M15 (v1.3).
 - **Rango:** 2015-01-01 → 2026-11-30.
+- **Hora de la vela:** marca su inicio. La vela M30 de las 10:00 se conoce completa a las 10:30.
 - **Limpieza:** fines de semana, huecos, velas sin ticks, cambios de horario (todo en UTC).
 - **Precio de ejecución:** compra al ASK, venta al BID (el spread sale de los datos, no se inventa).
 
@@ -85,7 +86,7 @@ Dukascopy ──►  data.py ──► features.py ──► backtest.py ◄─�
 | **Test sellado** | 2025-01 → 2026-11 | Una sola evaluación final (Fase 5.4) |
 | Forward test | Desde el despliegue en TradingView | Fuera de muestra real |
 
-**Manejo del test sellado (v1.2):** el periodo 2025-01 → 2026-11 se descarga junto con el resto, pero se guarda en un archivo aparte (`data/processed/sealed/`). Antes de la Fase 5.4 solo se le aplican controles automáticos de integridad (duplicados, ASK ≥ BID, huecos), que responden "pasa / no pasa" sin mostrar precios ni estadísticas. La exploración y el perfil de spread usan únicamente datos de desarrollo.
+**Manejo del test sellado (v1.2):** el periodo 2025-01 → 2026-11 se descarga junto con el resto, pero se guarda aparte desde la descarga (`data/raw/sealed/` y `data/processed/sealed/`). Antes de la Fase 5.4 solo se le aplican controles automáticos de integridad (duplicados, ASK ≥ BID, huecos), que responden "pasa / no pasa" sin mostrar precios ni estadísticas. La exploración y el perfil de spread usan únicamente datos de desarrollo.
 
 > USD/JPY tuvo una tendencia alcista muy fuerte entre 2021 y 2024. Buy & hold va a verse muy bien en ese periodo: por eso es una referencia obligatoria.
 
@@ -259,6 +260,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-17 | Plan v1.1 | ✅ | Reglas de horario y spread R1–R5 (§6.6) |
 | 2026-12-22 | Plan v1.2 | ✅ | Puerta 1 solo con validación, test en archivo aparte, evaluación vela a vela |
 | 2026-12-22 | Fase 0 — Entorno y repositorio | ✅ | Python 3.11, versiones fijas, paquete `neuroevo` instalable, 2 tests pasan |
+| 2026-12-22 | Fase 1.1 — Descarga de datos | ✅ | M15 BID y ASK 2015-01 → 2026-11, 286 archivos mensuales (46 sellados, sin abrir). En desarrollo: 199 503 velas por lado, sin duplicados ni ASK < BID |
 
 ---
 
@@ -276,3 +278,4 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | v1.2: la Puerta 1 se decide solo con validación; el test se abre una vez al final y no se itera después | Iterar después de ver el test lo convierte en otra validación y deja de ser fuera de muestra |
 | 2026-12-22 | v1.2: el test sellado va en un archivo aparte; exploración y perfil de spread solo con desarrollo | Evita que información de 2025–2026 influya en el diseño o en el umbral de R2 |
 | 2026-12-22 | v1.2: evaluación en lote sobre la población, pero vela a vela en el tiempo | Las entradas 15–16 dependen de las decisiones anteriores de cada red |
+| 2026-12-22 | v1.3: descargar solo M15 y construir M30 y H1 agrupándola | Menos pedidos y temporalidades coherentes entre sí. En dos semanas de 2015, la M30 agrupada fue idéntica a la descargada (BID y ASK) |
