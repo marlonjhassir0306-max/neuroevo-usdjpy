@@ -264,6 +264,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 1.2 — Limpieza | ✅ | Tablas M15, M30 y H1 por partición. Las tres pasan el control de calidad. 27 velas con mercado cerrado quitadas; en días normales faltan 8 M15 en desarrollo y 6 en validación |
 | 2026-12-22 | Fase 1.3 — Exploración | ✅ | Colas pesadas (49 velas M30 > 10σ; gaussiana: 0). Dirección ≈ caminata aleatoria (ρ₁ = 0.0008 ± 0.0088); la volatilidad sí tiene memoria (ρ₁ = 0.27). Pendiente para la Fase 3: evaluar hora de Nueva York en lugar de UTC en las entradas 13–14 |
 | 2026-12-22 | Fase 1.4 — Perfil de spread | ✅ | Mediana de 0.3 pips en horas normales, 2.2 en el rollover y 5.8 en la apertura del domingo. En 2022 el spread mediano subió a 0.7 |
+| 2026-12-22 | Fase 2.1 — Motor del backtester | ✅ | Ejecución en t+1, costos por lado, N agentes a la vez, tamaño fijo sin reinversión. Coincide con 10 velas a mano y con una contabilidad de caja independiente. Al azar en desarrollo (M30, 1 vela por operación): −0.91 ± 0.01 pips por operación, igual al costo medio |
 
 ---
 
