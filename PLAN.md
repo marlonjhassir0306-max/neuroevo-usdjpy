@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.6 (unidades, escalas y hora de las entradas de la red)
+- **Versión:** 1.7 (precio del riesgo y penalización en el fitness)
 - **Fecha:** 2026-12-22
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -127,14 +127,16 @@ Analogía con el Hill Climb: allá las 14 entradas describían el terreno que ve
 - 300 generaciones como base.
 - **Ventanas aleatorias por generación:** cada generación evalúa a todos en las mismas K=4 ventanas de 3 meses, elegidas al azar dentro del periodo de desarrollo (equivale a la semilla de terreno por generación del Hill Climb). Así se evoluciona robustez y no memoria de una sola serie.
 
-### 6.4 Fitness (versión 1)
+### 6.4 Fitness (v1.7)
 
 ```
-F = media_k(R_neto_k) − κ · desv_k(R_neto_k) − λ · MaxDD − penalización(si operaciones < N_min)
+F = media_k(R_neto_k) − κ · desv_k(R_neto_k) − λ · media_k(MaxDD_k) − P · media_k(max(0, 1 − operaciones_k / N_min))
 ```
 
 - `R_neto`: retorno neto después de costos en la ventana k.
-- κ = 0.5, λ = 0.5, N_min = 20 operaciones por ventana (valores iniciales).
+- κ = 0.2, λ = 0.1, N_min = 20 operaciones por ventana, P = 10 %. No operar nada da F = −10 %.
+- Con estos valores, F es positiva a partir de un Sharpe cercano a 0.5, el que pide la Puerta 1. Lectura: F muy negativo = opera demasiado; F ≈ 0 = solo aprendió a quedarse quieta; F > 0 = ganó lo suficiente para justificar el riesgo.
+- Las K = 4 ventanas de una generación no se solapan.
 - Se reporta además: Sharpe anualizado, profit factor, % de aciertos, número de operaciones y exposición.
 
 ### 6.5 Modelo de costos
@@ -274,6 +276,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 2.3 — Métricas y referencias | ✅ | EXP-000, validación M30: buy & hold +20.0 % (Sharpe 0.88 ± 0.70), EMA 20/50 +3.4 %, azar con sorteo diario −1.9 % de mediana y +17.4 % en el percentil 95. El 19 % de esos agentes al azar supera un Sharpe de 0.5 |
 | 2026-12-22 | Fase 3.1 — Entradas de la red | ✅ | `features.py`; coincide con una segunda implementación vela a vela, como en Pine. σ entre 0.9 y 1.1 en M15, M30 y H1. El RSI y la distancia a la EMA20 son casi la misma entrada (correlación 0.98): primera candidata a reemplazo si se itera en la Fase 5. Pendiente para la Fase 4: revisar el factor de la entrada 16 |
 | 2026-12-22 | Fase 3.2 — Red | ✅ | `network.py`: genoma de 243 números, pesos iniciales con σ = 0.3. El lote coincide exactamente con cada red por separado. Redes al azar en 4 ventanas de 3 meses de desarrollo: unas 830 operaciones y −6.5 % de mediana; ninguna de 150 gana en las 4 |
+| 2026-12-22 | Fase 4.1 — Fitness | ✅ | `fitness.py`. En 150 redes al azar, la nota media tiene correlación de −0.93 con el número de operaciones: al principio la evolución seleccionará sobre todo redes que operan poco. 1.9 s por generación, sin paralelizar |
 
 ---
 
@@ -299,3 +302,5 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | v1.6: cambio de precio ÷ ATR en lugar de retorno logarítmico ÷ ATR | Las unidades no cuadraban: el retorno logarítmico no tiene unidades y el ATR está en yenes |
 | 2026-12-22 | v1.6: factores fijos por entrada y límite de ±5 | Con la misma mutación para todos los pesos, una entrada que varía poco casi no influye; el límite evita que una vela extrema domine la red |
 | 2026-12-22 | v1.6: hora de Nueva York en las entradas 13–14 | La volatilidad sigue ese reloj todo el año: entre verano e invierno difiere 0.45 pips, contra 0.80 con UTC |
+| 2026-12-22 | v1.7: κ de 0.5 a 0.2 y λ de 0.5 a 0.1; MaxDD promedio entre ventanas | Con 0.5 y 0.5, una red que casi no opera (F = −0.3 %) superaba a una con Sharpe 1 (−1.7 %), y solo convenía arriesgar con Sharpe > 1.6. Con los nuevos valores el umbral es 0.52 |
+| 2026-12-22 | v1.7: penalización por inactividad proporcional, de hasta 10 % | El plan no fijaba su tamaño. No operar debe ser peor que la red al azar mediana (−7.5 %) |
