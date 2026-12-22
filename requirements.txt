@@ -6,6 +6,8 @@ PyYAML==6.0.5
 matplotlib==3.11.2
 dukascopy-python==7.0.0
 pytest==9.2.0
+ipykernel==7.4.0
+nbconvert==7.18.0
 
 # Instala src/neuroevo en modo editable: los cambios se ven sin reinstalar
 -e .

@@ -262,6 +262,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 0 — Entorno y repositorio | ✅ | Python 3.11, versiones fijas, paquete `neuroevo` instalable, 2 tests pasan |
 | 2026-12-22 | Fase 1.1 — Descarga de datos | ✅ | M15 BID y ASK 2015-01 → 2026-11, 286 archivos mensuales (46 sellados, sin abrir). En desarrollo: 199 503 velas por lado, sin duplicados ni ASK < BID |
 | 2026-12-22 | Fase 1.2 — Limpieza | ✅ | Tablas M15, M30 y H1 por partición. Las tres pasan el control de calidad. 27 velas con mercado cerrado quitadas; en días normales faltan 8 M15 en desarrollo y 6 en validación |
+| 2026-12-22 | Fase 1.3 — Exploración | ✅ | Colas pesadas (49 velas M30 > 10σ; gaussiana: 0). Dirección ≈ caminata aleatoria (ρ₁ = 0.0008 ± 0.0088); la volatilidad sí tiene memoria (ρ₁ = 0.27). Pendiente para la Fase 3: evaluar hora de Nueva York en lugar de UTC en las entradas 13–14 |
 
 ---
 

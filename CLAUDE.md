@@ -50,6 +50,7 @@ neuroevo-usdjpy/
 ├── data/                 # (gitignored) raw/ y processed/ en Parquet
 ├── src/neuroevo/
 │   ├── data.py           # descarga, limpieza, BID/ASK
+│   ├── stats.py          # estadística de retornos (exploración)
 │   ├── features.py       # entradas de la red (portables a Pine)
 │   ├── backtest.py       # simulador con costos, ejecución t+1
 │   ├── baselines.py      # buy & hold, cruce EMA, aleatorio
