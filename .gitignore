@@ -1,0 +1,18 @@
+# Entorno virtual
+.venv/
+
+# Secretos: solo se sube la plantilla
+.env
+.env.*
+!.env.example
+
+# Datos (se regeneran con scripts/download_data.py)
+/data/
+
+# Archivos generados por Python y herramientas
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+.pytest_cache/
+.ipynb_checkpoints/

@@ -258,6 +258,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-17 | Plan v1.0 | ✅ | Decisiones: Ruta A→B, USD/JPY, M30/M15 (+H1 control) |
 | 2026-12-17 | Plan v1.1 | ✅ | Reglas de horario y spread R1–R5 (§6.6) |
 | 2026-12-22 | Plan v1.2 | ✅ | Puerta 1 solo con validación, test en archivo aparte, evaluación vela a vela |
+| 2026-12-22 | Fase 0 — Entorno y repositorio | ✅ | Python 3.11, versiones fijas, paquete `neuroevo` instalable, 2 tests pasan |
 
 ---
 
