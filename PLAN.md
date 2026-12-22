@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.3 (se descarga solo M15; M30 y H1 se construyen a partir de ella)
+- **Versión:** 1.4 (R1 hasta las 18:15; R2 con mediana móvil de 12 semanas)
 - **Fecha:** 2026-12-22
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -139,7 +139,7 @@ F = media_k(R_neto_k) − κ · desv_k(R_neto_k) − λ · MaxDD − penalizaci�
 - Comisión: 0 (bróker con spread), configurable.
 - Swap nocturno: **Fase 5, refinamiento** (en USD/JPY el carry es grande y distinto para largos y cortos).
 
-### 6.6 Reglas de horario y spread (v1.1)
+### 6.6 Reglas de horario y spread (v1.4)
 
 El spread se amplía mucho en el rollover diario (17:00 de Nueva York), en la apertura del domingo y en noticias fuertes. Estas reglas son **externas a la red**: la red decide y las reglas filtran la ejecución. Pine Script no tiene historial confiable de BID/ASK, así que el spread no puede ser una entrada de la red sin romper la paridad.
 
@@ -147,11 +147,11 @@ Todas las horas se calculan en `America/New_York`, para que el horario de verano
 
 | # | Regla | Detalle | Python | Pine | Bot |
 |---|---|---|---|---|---|
-| R1 | **Ventana bloqueada** | Sin entradas nuevas de 16:45 a 18:00 NY todos los días, que incluye la primera hora de la apertura del domingo (17:00–18:00 NY). Las salidas sí se permiten. | ✅ | ✅ | ✅ |
-| R2 | **Filtro de spread: cancelar y reevaluar** | Si el spread en el momento de entrar supera `k × mediana(spread de esa hora y día)`, con k = 3 inicial, la entrada **se cancela**. En la vela siguiente la red vuelve a decidir con datos nuevos: no es una entrada tardía automática. Solo aplica a entradas; las salidas siempre se ejecutan. | ✅ (spread en la apertura de t+1 = ASK − BID) | ❌ (no hay BID/ASK; se modela con deslizamiento) | ✅ (precio actual del bróker) |
+| R1 | **Ventana bloqueada** | Sin entradas nuevas de 16:45 a 18:15 NY todos los días, incluida la apertura del domingo (17:00 NY). Se puede entrar de nuevo desde las 18:15; en M30, la primera apertura permitida es la de las 18:30. Las salidas sí se permiten. | ✅ | ✅ | ✅ |
+| R2 | **Filtro de spread: cancelar y reevaluar** | Si el spread en el momento de entrar supera `k × spread normal`, con k = 3 inicial, la entrada **se cancela**. En la vela siguiente la red vuelve a decidir con datos nuevos: no es una entrada tardía automática. El *spread normal* es la mediana de las M15 de esa misma hora y día de la semana en las **12 semanas anteriores**, sin incluir el día actual. Con menos de 6 de esos días disponibles, R2 no actúa. Solo aplica a entradas; las salidas siempre se ejecutan. | ✅ (spread en la apertura de t+1 = ASK − BID) | ❌ (no hay BID/ASK; se modela con deslizamiento) | ✅ (precio actual del bróker) |
 | R3 | **Cierre antes del fin de semana** | Cerrar toda posición en la última vela que cierra antes de las 16:30 NY del viernes. | ✅ | ✅ | ✅ |
 | R4 | **Mismas reglas en todas partes** | Los parámetros de R1–R3 viven en un solo archivo (`configs/session_rules.yaml`), y `export_pine.py` los copia al script de Pine. | ✅ | ✅ | ✅ |
-| R5 | **Umbrales medidos, no supuestos** | La mediana de spread por hora y día de la semana sale de los datos de **desarrollo** (2015–2022) en la Fase 1 y se guarda en `data/processed/spread_profile.parquet`. | ✅ | — | ✅ |
+| R5 | **Umbrales medidos, no supuestos** | La mediana y el percentil 95 por hora y día de la semana se miden con datos de **desarrollo** (2015–2022) en la Fase 1 y se guardan en `data/processed/spread_profile.parquet`. Ese perfil es descriptivo; R2 usa la mediana móvil, que en cada momento solo mira el pasado. | ✅ | — | ✅ |
 
 **Experimento A/B de R2 (Fase 5.3):** mismo modelo y mismas semillas, con y sin R2, ambos con costos reales. Se conserva R2 solo si mejora el resultado neto o reduce el drawdown sin empeorar el retorno de forma significativa. Se evalúa además k ∈ {2, 3, 4}. El resultado se anota en §11.
 
@@ -210,7 +210,7 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 ### Fase 8 — Ruta B: bot en Python con bróker demo
 - **Primero verificar disponibilidad desde Colombia.** Opción principal: API v20 de OANDA en cuenta de práctica (`oandapyV20`). La API **no está disponible en todas las divisiones regionales de OANDA**; si no aplica, alternativa: cuenta demo de MetaTrader 5 con el paquete `MetaTrader5` (solo Windows).
 - **Conceptos:** APIs REST, autenticación por token, bucle por cierre de vela, idempotencia, logs, kill-switch.
-- **Entregables:** `src/neuroevo/live/` con conector, bucle, registro de operaciones y límites de riesgo (tamaño fijo, pérdida diaria máxima, apagado manual). Reglas R1–R3 activas: antes de cada entrada se consulta el BID/ASK actual y se compara con el perfil de spread (R2, si sobrevivió al A/B). Se registra el spread de cada operación para compararlo con el del backtest.
+- **Entregables:** `src/neuroevo/live/` con conector, bucle, registro de operaciones y límites de riesgo (tamaño fijo, pérdida diaria máxima, apagado manual). Reglas R1–R3 activas: antes de cada entrada se consulta el BID/ASK actual y se compara con el spread normal de las 12 semanas anteriores (R2, si sobrevivió al A/B; por definir de dónde sale la historia inicial). Se registra el spread de cada operación para compararlo con el del backtest.
 - **Terminado cuando:** el bot opera 2 semanas en demo sin intervención y sus resultados coinciden con lo que predice el backtester para esas mismas velas.
 
 ---
@@ -263,6 +263,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 1.1 — Descarga de datos | ✅ | M15 BID y ASK 2015-01 → 2026-11, 286 archivos mensuales (46 sellados, sin abrir). En desarrollo: 199 503 velas por lado, sin duplicados ni ASK < BID |
 | 2026-12-22 | Fase 1.2 — Limpieza | ✅ | Tablas M15, M30 y H1 por partición. Las tres pasan el control de calidad. 27 velas con mercado cerrado quitadas; en días normales faltan 8 M15 en desarrollo y 6 en validación |
 | 2026-12-22 | Fase 1.3 — Exploración | ✅ | Colas pesadas (49 velas M30 > 10σ; gaussiana: 0). Dirección ≈ caminata aleatoria (ρ₁ = 0.0008 ± 0.0088); la volatilidad sí tiene memoria (ρ₁ = 0.27). Pendiente para la Fase 3: evaluar hora de Nueva York en lugar de UTC en las entradas 13–14 |
+| 2026-12-22 | Fase 1.4 — Perfil de spread | ✅ | Mediana de 0.3 pips en horas normales, 2.2 en el rollover y 5.8 en la apertura del domingo. En 2022 el spread mediano subió a 0.7 |
 
 ---
 
@@ -281,3 +282,5 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | v1.2: el test sellado va en un archivo aparte; exploración y perfil de spread solo con desarrollo | Evita que información de 2025–2026 influya en el diseño o en el umbral de R2 |
 | 2026-12-22 | v1.2: evaluación en lote sobre la población, pero vela a vela en el tiempo | Las entradas 15–16 dependen de las decisiones anteriores de cada red |
 | 2026-12-22 | v1.3: descargar solo M15 y construir M30 y H1 agrupándola | Menos pedidos y temporalidades coherentes entre sí. En dos semanas de 2015, la M30 agrupada fue idéntica a la descargada (BID y ASK) |
+| 2026-12-22 | v1.4: R1 termina a las 18:15, no a las 18:00 | A las 18:00 el spread mediano (1.0 pips) sigue siendo el triple del normal; a las 18:15 baja a 0.6 |
+| 2026-12-22 | v1.4: R2 compara con la mediana de las 12 semanas anteriores, no con la de 2015–2022 | El spread no es estacionario: con la mediana fija, R2 cancelaría cerca del 12 % de las entradas de 2022, contra 1 % con la móvil. Además, la fija usaba datos futuros |

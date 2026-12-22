@@ -51,6 +51,7 @@ neuroevo-usdjpy/
 ├── src/neuroevo/
 │   ├── data.py           # descarga, limpieza, BID/ASK
 │   ├── stats.py          # estadística de retornos (exploración)
+│   ├── spread.py         # perfil de spread y spread normal (R2, R5)
 │   ├── features.py       # entradas de la red (portables a Pine)
 │   ├── backtest.py       # simulador con costos, ejecución t+1
 │   ├── baselines.py      # buy & hold, cruce EMA, aleatorio

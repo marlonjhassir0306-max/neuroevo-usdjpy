@@ -1,4 +1,4 @@
-"""Limpia las velas de data/raw/ y guarda M15, M30 y H1 en data/processed/.
+"""Limpia las velas de data/raw/ y guarda M15, M30, H1 y el perfil de spread.
 
 Ejemplo:
     python scripts/build_dataset.py --pair USDJPY
@@ -8,7 +8,8 @@ import argparse
 import sys
 from pathlib import Path
 
-from neuroevo.data import INSTRUMENTS, PARTITIONS, build_partition
+from neuroevo.data import INSTRUMENTS, PARTITIONS, build_partition, load_candles
+from neuroevo.spread import spread_profile
 
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
@@ -31,6 +32,12 @@ def main() -> int:
         if partition != "test":
             for name, value in report.counts.items():
                 print(f"  {name}: {value}")
+    if all_passed:
+        # Perfil descriptivo: solo con datos de desarrollo (PLAN.md §6.6, R5).
+        processed = DATA_DIR / "processed"
+        profile = spread_profile(load_candles(processed, args.pair, "M15", "dev"))
+        profile.to_parquet(processed / "spread_profile.parquet")
+        print(f"spread_profile.parquet: {len(profile)} combinaciones de día y hora")
     return 0 if all_passed else 1
 
 
