@@ -6,17 +6,13 @@ Cada función devuelve la posición deseada al cierre de cada vela: 1, 0 o -1.
 import numpy as np
 import pandas as pd
 
+from neuroevo.features import ema
 from neuroevo.stats import mid_price
 
 
 def buy_and_hold(n_candles: int) -> np.ndarray:
     """Siempre largo."""
     return np.ones(n_candles, dtype=np.int8)
-
-
-def ema(series: pd.Series, span: int) -> pd.Series:
-    """Media móvil exponencial: cada valor nuevo pesa 2 / (span + 1), como en Pine."""
-    return series.ewm(span=span, adjust=False).mean()
 
 
 def ema_cross(

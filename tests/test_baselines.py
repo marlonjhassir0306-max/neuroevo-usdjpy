@@ -5,7 +5,7 @@ import pandas as pd
 import pytest
 
 from neuroevo.backtest import fixed_decisions, run_backtest
-from neuroevo.baselines import buy_and_hold, ema, ema_cross, random_agents
+from neuroevo.baselines import buy_and_hold, ema_cross, random_agents
 
 
 def make_candles(mids) -> pd.DataFrame:
@@ -24,11 +24,6 @@ def test_buy_and_hold_trades_once() -> None:
     trades = run_backtest(candles, fixed_decisions(buy_and_hold(4))).trades
     assert trades["side"].tolist() == [1]
     assert trades["pips"].tolist() == pytest.approx([200 - 0.7])
-
-
-def test_ema_by_hand() -> None:
-    # Con span 3 el peso es 0.5: 10 → (10 + 14)/2 = 12 → (12 + 20)/2 = 16.
-    assert ema(pd.Series([10.0, 14.0, 20.0]), 3).tolist() == [10.0, 12.0, 16.0]
 
 
 def test_ema_cross_follows_the_trend() -> None:

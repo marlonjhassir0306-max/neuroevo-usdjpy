@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.5 (hora exacta de R3 y sin entradas después del cierre del viernes)
+- **Versión:** 1.6 (unidades, escalas y hora de las entradas de la red)
 - **Fecha:** 2026-12-22
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -94,18 +94,23 @@ Dukascopy ──►  data.py ──► features.py ──► backtest.py ◄─�
 
 ## 6. Diseño inicial (ajustable con experimentos)
 
-### 6.1 Entradas de la red (~16, todas normalizadas)
+### 6.1 Entradas de la red (16, todas normalizadas) (v1.6)
 
-| # | Entrada | Por qué |
-|---|---|---|
-| 1–8 | Retornos logarítmicos de las últimas 8 velas ÷ ATR(14) | Movimiento reciente, independiente del nivel de precio |
-| 9 | (Cierre − EMA20) ÷ ATR | Posición respecto a la tendencia corta |
-| 10 | (Cierre − EMA50) ÷ ATR | Posición respecto a la tendencia media |
-| 11 | ATR(14) ÷ ATR(100) | Régimen de volatilidad |
-| 12 | RSI(14) escalado a [−1, 1] | Momento |
-| 13–14 | sin / cos de la hora UTC | Sesiones (Tokio, Londres, Nueva York) |
-| 15 | Posición actual (−1, 0, 1) | La red sabe si ya está dentro |
-| 16 | PnL no realizado ÷ ATR | Contexto para salir |
+| # | Entrada | Factor | Por qué |
+|---|---|---|---|
+| 1–8 | Cambio de precio de cada una de las últimas 8 velas ÷ ATR(14) actual | × 1.5 | Movimiento reciente, independiente del nivel de precio |
+| 9 | (Cierre − EMA20) ÷ ATR | ÷ 1.5 | Posición respecto a la tendencia corta |
+| 10 | (Cierre − EMA50) ÷ ATR | ÷ 2.5 | Posición respecto a la tendencia media |
+| 11 | ATR(14) ÷ ATR(100) − 1 | × 5 | Régimen de volatilidad |
+| 12 | RSI(14) escalado a [−1, 1] | × 4 | Momento |
+| 13–14 | sin / cos de la hora de Nueva York al cierre de la vela | – | Sesiones (Tokio, Londres, Nueva York) |
+| 15 | Posición actual (−1, 0, 1) | – | La red sabe si ya está dentro |
+| 16 | PnL no realizado ÷ ATR | ÷ 3 (inicial) | Contexto para salir |
+
+- **Factores:** fijos, medidos en desarrollo (M30) para que todas las entradas varíen parecido (σ ≈ 1), porque el AG muta todos los pesos con el mismo σ. Son los mismos en M15 y H1.
+- **Límite:** cada entrada se recorta a ±5.
+- **Precio:** el medio entre BID y ASK. La Fase 6 confirma qué precio dibuja TradingView.
+- **Calentamiento:** las primeras 700 velas no tienen entradas válidas. En validación se usa el final de desarrollo como historia.
 
 Analogía con el Hill Climb: allá las 14 entradas describían el terreno que venía; aquí describen el "terreno" de precios que acaba de pasar.
 
@@ -267,6 +272,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 2.1 — Motor del backtester | ✅ | Ejecución en t+1, costos por lado, N agentes a la vez, tamaño fijo sin reinversión. Coincide con 10 velas a mano y con una contabilidad de caja independiente. Al azar en desarrollo (M30, 1 vela por operación): −0.91 ± 0.01 pips por operación, igual al costo medio |
 | 2026-12-22 | Fase 2.2 — Reglas R1–R3 | ✅ | `configs/session_rules.yaml` y `rules.py`; frenan entradas, nunca salidas. Al azar en desarrollo (M30), el costo baja de 0.91 a 0.78 pips por operación; cancelan el 9.6 % de las entradas |
 | 2026-12-22 | Fase 2.3 — Métricas y referencias | ✅ | EXP-000, validación M30: buy & hold +20.0 % (Sharpe 0.88 ± 0.70), EMA 20/50 +3.4 %, azar con sorteo diario −1.9 % de mediana y +17.4 % en el percentil 95. El 19 % de esos agentes al azar supera un Sharpe de 0.5 |
+| 2026-12-22 | Fase 3.1 — Entradas de la red | ✅ | `features.py`; coincide con una segunda implementación vela a vela, como en Pine. σ entre 0.9 y 1.1 en M15, M30 y H1. El RSI y la distancia a la EMA20 son casi la misma entrada (correlación 0.98): primera candidata a reemplazo si se itera en la Fase 5. Pendiente para la Fase 4: revisar el factor de la entrada 16 |
 
 ---
 
@@ -289,3 +295,6 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | v1.4: R2 compara con la mediana de las 12 semanas anteriores, no con la de 2015–2022 | El spread no es estacionario: con la mediana fija, R2 cancelaría cerca del 12 % de las entradas de 2022, contra 1 % con la móvil. Además, la fija usaba datos futuros |
 | 2026-12-22 | v1.5: R3 fija la hora de salida por temporalidad y bloquea entradas hasta el cierre del viernes | El texto anterior era ambiguo, y la red podía volver a entrar a las 16:30 y pasar el fin de semana dentro |
 | 2026-12-22 | v1.5: sin calendario de festivos en R3 | En 8 años solo 4 fines de semana quedaron sin cubrir (Navidad y Año Nuevo), con saltos de 17 pips como máximo; el calendario complicaría el Pine Script |
+| 2026-12-22 | v1.6: cambio de precio ÷ ATR en lugar de retorno logarítmico ÷ ATR | Las unidades no cuadraban: el retorno logarítmico no tiene unidades y el ATR está en yenes |
+| 2026-12-22 | v1.6: factores fijos por entrada y límite de ±5 | Con la misma mutación para todos los pesos, una entrada que varía poco casi no influye; el límite evita que una vela extrema domine la red |
+| 2026-12-22 | v1.6: hora de Nueva York en las entradas 13–14 | La volatilidad sigue ese reloj todo el año: entre verano e invierno difiere 0.45 pips, contra 0.80 con UTC |
