@@ -266,6 +266,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 1.4 — Perfil de spread | ✅ | Mediana de 0.3 pips en horas normales, 2.2 en el rollover y 5.8 en la apertura del domingo. En 2022 el spread mediano subió a 0.7 |
 | 2026-12-22 | Fase 2.1 — Motor del backtester | ✅ | Ejecución en t+1, costos por lado, N agentes a la vez, tamaño fijo sin reinversión. Coincide con 10 velas a mano y con una contabilidad de caja independiente. Al azar en desarrollo (M30, 1 vela por operación): −0.91 ± 0.01 pips por operación, igual al costo medio |
 | 2026-12-22 | Fase 2.2 — Reglas R1–R3 | ✅ | `configs/session_rules.yaml` y `rules.py`; frenan entradas, nunca salidas. Al azar en desarrollo (M30), el costo baja de 0.91 a 0.78 pips por operación; cancelan el 9.6 % de las entradas |
+| 2026-12-22 | Fase 2.3 — Métricas y referencias | ✅ | EXP-000, validación M30: buy & hold +20.0 % (Sharpe 0.88 ± 0.70), EMA 20/50 +3.4 %, azar con sorteo diario −1.9 % de mediana y +17.4 % en el percentil 95. El 19 % de esos agentes al azar supera un Sharpe de 0.5 |
 
 ---
 

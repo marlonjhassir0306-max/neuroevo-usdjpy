@@ -1,0 +1,79 @@
+"""Métricas de un backtest, siempre netas de costos (PLAN.md §6.4)."""
+
+import numpy as np
+import pandas as pd
+
+from neuroevo.backtest import BacktestResult
+from neuroevo.data import NEW_YORK
+
+TRADING_DAYS = 252  # días de mercado por año, la convención para anualizar
+
+
+def trading_day(index: pd.DatetimeIndex) -> pd.DatetimeIndex:
+    """Día de mercado de cada vela: cambia a las 17:00 de Nueva York.
+
+    La tarde del domingo pertenece al lunes, así que cada semana tiene 5 días.
+    """
+    local = index.tz_convert(NEW_YORK).tz_localize(None)
+    return (local + pd.Timedelta(hours=7)).normalize()
+
+
+def daily_returns(equity: np.ndarray, index: pd.DatetimeIndex) -> np.ndarray:
+    """Cambio del capital en cada día de mercado, (días, agentes). Sin operar es 0."""
+    days = trading_day(index)
+    is_last = np.append(days[1:] != days[:-1], True)
+    return np.diff(equity[is_last], axis=0, prepend=1.0)
+
+
+def max_drawdown(equity: np.ndarray) -> np.ndarray:
+    """Peor caída desde un máximo previo, como fracción del capital inicial."""
+    peak = np.maximum(np.maximum.accumulate(equity, axis=0), 1.0)
+    return (peak - equity).max(axis=0)
+
+
+def sharpe(returns: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Sharpe anualizado y su error estándar. Sin variación, es NaN."""
+    n_days = len(returns)
+    if n_days < 2:  # con un solo día no hay dispersión que medir
+        undefined = np.full(returns.shape[1], np.nan)
+        return undefined, undefined
+    deviation = returns.std(axis=0, ddof=1)
+    flat = deviation == 0
+    daily = np.where(flat, np.nan, returns.mean(axis=0) / np.where(flat, 1.0, deviation))
+    error = np.sqrt((1 + daily**2 / 2) / n_days)
+    return daily * np.sqrt(TRADING_DAYS), error * np.sqrt(TRADING_DAYS)
+
+
+def _ratio(top: np.ndarray, bottom: np.ndarray) -> np.ndarray:
+    """División que da inf si solo falta el denominador y NaN si faltan los dos."""
+    with np.errstate(divide="ignore", invalid="ignore"):
+        return top / bottom
+
+
+def summarize(result: BacktestResult, index: pd.DatetimeIndex) -> pd.DataFrame:
+    """Una fila por agente, con todas las métricas."""
+    n_agents = result.equity.shape[1]
+    agent = result.trades["agent"].to_numpy()
+    gain = result.trades["return"].to_numpy()
+
+    def per_agent(values: np.ndarray) -> np.ndarray:
+        return np.bincount(agent, weights=values, minlength=n_agents)
+
+    trades = np.bincount(agent, minlength=n_agents)
+    annual_sharpe, sharpe_error = sharpe(daily_returns(result.equity, index))
+    return pd.DataFrame(
+        {
+            "net_return": result.equity[-1] - 1,
+            "net_pips": result.pnl_pips[-1],
+            "max_drawdown": max_drawdown(result.equity),
+            "sharpe": annual_sharpe,
+            "sharpe_error": sharpe_error,
+            "profit_factor": _ratio(per_agent(np.maximum(gain, 0)),
+                                    per_agent(np.maximum(-gain, 0))),
+            "win_rate": _ratio(per_agent((gain > 0).astype(float)), trades),
+            "trades": trades,
+            "pips_per_trade": _ratio(result.pnl_pips[-1], trades),
+            "exposure": (result.position != 0).mean(axis=0),
+            "ruined": (result.equity <= 0).any(axis=0),
+        }
+    ).rename_axis("agent")

@@ -1,0 +1,19 @@
+# Referencias que la red debe superar (Fase 2.3).
+experiment: EXP-000
+pair: USDJPY
+timeframe: M30
+partitions: [dev, val]
+seed: 42
+session_rules: configs/session_rules.yaml
+
+costs:  # por lado, en pips; el spread sale de los datos
+  slippage_pips: 0.2
+  commission_pips: 0.0
+
+ema_cross:  # las mismas medias que verá la red, sin optimizar
+  fast: 20
+  slow: 50
+
+random_agents:
+  count: 1000
+  mean_hold_candles: [1, 48]  # sorteo en cada vela, y una vez al día en promedio

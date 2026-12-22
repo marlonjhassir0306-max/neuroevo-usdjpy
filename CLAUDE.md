@@ -77,6 +77,7 @@ pip install -r requirements.txt
 pytest -q
 python scripts/download_data.py --pair USDJPY --tf M15 --from 2015-01-01 --to 2026-11-30
 python scripts/build_dataset.py --pair USDJPY
+python scripts/run_baselines.py --config configs/baselines.yaml
 python scripts/train.py --config configs/exp001.yaml
 ```
 

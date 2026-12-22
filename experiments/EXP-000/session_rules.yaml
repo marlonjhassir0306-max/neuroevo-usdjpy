@@ -1,0 +1,23 @@
+# Reglas de horario y spread (PLAN.md §6.6). Único lugar donde se definen:
+# las usan el backtest, el script de Pine y el bot.
+# Las horas van entre comillas y son siempre de Nueva York.
+timezone: America/New_York
+
+# R1: sin entradas nuevas desde `start` (incluida) hasta `end` (excluida), todos los días.
+r1_blocked_window:
+  enabled: true
+  start: "16:45"
+  end: "18:15"
+
+# R2: cancela la entrada si el spread supera k veces el normal, que es la mediana
+# de esa hora y día de la semana en las `weeks` semanas anteriores.
+r2_spread_filter:
+  enabled: true
+  k: 3.0
+  weeks: 12
+
+# R3: el viernes cierra todo al terminar la última vela que cierra antes de `time`,
+# y no permite entrar de nuevo hasta que cierre el mercado.
+r3_weekend_close:
+  enabled: true
+  time: "16:30"
