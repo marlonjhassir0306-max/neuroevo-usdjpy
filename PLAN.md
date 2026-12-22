@@ -1,0 +1,277 @@
+# PLAN.md — Neuroevolución para trading de USD/JPY
+
+> **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
+
+- **Versión:** 1.2 (protección del test sellado y evaluación vela a vela)
+- **Fecha:** 2026-12-22
+- **Autor:** Marlon (con Claude como tutor y par de programación)
+
+---
+
+## 1. Objetivo
+
+Evolucionar con un algoritmo genético (sin backpropagation) una red neuronal pequeña que **decida acciones de trading** (largo / corto / fuera) sobre USD/JPY en velas de 15–30 minutos, y averiguar con rigor si obtiene **ganancia neta después de costos en datos que nunca vio**.
+
+Es un proyecto de aprendizaje y portafolio. El éxito se mide por la **calidad del método** (validación honesta, comparación con referencias, reproducibilidad). Un resultado negativo bien documentado ("la red pequeña no supera a las referencias") es un resultado válido.
+
+### Pregunta de investigación
+
+> ¿Puede un MLP pequeño (~250 pesos), evolucionado por neuroevolución y ejecutable dentro de Pine Script, generar ganancia neta fuera de muestra en USD/JPY M15/M30, superando a buy & hold, a un cruce de medias móviles y a redes con pesos aleatorios?
+
+---
+
+## 2. Reglas no negociables
+
+1. **Nunca dinero real.** Solo datos históricos, Strategy Tester de TradingView y cuentas demo.
+2. **Cero fuga de información futura (look-ahead).** La red decide con la vela *cerrada* `t` y la orden se ejecuta en la apertura de `t+1`.
+3. **Costos siempre incluidos** (spread, deslizamiento y, más adelante, swap). Un resultado sin costos no cuenta.
+4. **El conjunto de test está sellado** hasta la Fase 5.4. Se usa **una sola vez**.
+5. **Todo experimento es reproducible:** semilla fija, configuración guardada, resultado registrado en `experiments/`.
+6. **Credenciales fuera del repositorio** (`.env` en `.gitignore`).
+7. **Toda feature debe poder recalcularse idéntica en Pine Script.** Si no se puede portar, no se usa en la Ruta A.
+
+---
+
+## 3. Decisiones tomadas
+
+| Tema | Decisión | Nota |
+|---|---|---|
+| Ruta | **A primero, luego B** | A: red exportada a Pine Script. B: bot en Python contra API demo de un bróker |
+| Mercado | **Forex USD/JPY** | |
+| Temporalidad | **M30 principal, M15 como variante** | Se agrega **H1 como experimento de control** (§8) |
+| Datos históricos | **Dukascopy** vía `dukascopy-python` | Gratis, con velas BID y ASK → spread real |
+| Motor de la red | **NumPy puro** (solo forward pass) | Facilita la paridad con Pine Script |
+| Validación | Walk-forward + validación + test sellado + forward test en vivo | |
+
+---
+
+## 4. Arquitectura
+
+```
+                 ┌─────────────── Python (entrenamiento) ───────────────┐
+Dukascopy ──►  data.py ──► features.py ──► backtest.py ◄── network.py
+(BID/ASK)       limpieza    entradas       simulador con     MLP NumPy
+                                            costos              ▲
+                                               │                │
+                                           fitness.py ──► ga.py (población,
+                                                              selección, mutación)
+                                               │
+                                          evaluate.py (walk-forward, referencias,
+                                                       significancia)
+                                               │
+                                          export_pine.py ──► pine/neuroevo_usdjpy.pine
+                 └──────────────────────────────────────────────────────┘
+                                               │
+              TradingView: Strategy Tester (histórico) + forward test en tiempo real (Ruta A)
+                                               │
+              Python + API demo del bróker: ejecución automática (Ruta B)
+```
+
+**Qué hace TradingView y qué no:** no tiene API pública para datos ni para órdenes, así que **no es el entorno de entrenamiento**. Se usa para (a) validar la estrategia exportada en el Strategy Tester con su propio feed de datos y (b) hacer forward test en tiempo real viendo la estrategia operar vela a vela.
+
+---
+
+## 5. Datos y particiones
+
+- **Fuente:** Dukascopy, USD/JPY, velas M15 y M30, **BID y ASK** por separado.
+- **Rango:** 2015-01-01 → 2026-11-30.
+- **Limpieza:** fines de semana, huecos, velas sin ticks, cambios de horario (todo en UTC).
+- **Precio de ejecución:** compra al ASK, venta al BID (el spread sale de los datos, no se inventa).
+
+| Partición | Periodo | Uso |
+|---|---|---|
+| Desarrollo | 2015-01 → 2022-12 | Entrenamiento con walk-forward (varias ventanas) |
+| Validación | 2023-01 → 2024-12 | Elegir modelos e hiperparámetros |
+| **Test sellado** | 2025-01 → 2026-11 | Una sola evaluación final (Fase 5.4) |
+| Forward test | Desde el despliegue en TradingView | Fuera de muestra real |
+
+**Manejo del test sellado (v1.2):** el periodo 2025-01 → 2026-11 se descarga junto con el resto, pero se guarda en un archivo aparte (`data/processed/sealed/`). Antes de la Fase 5.4 solo se le aplican controles automáticos de integridad (duplicados, ASK ≥ BID, huecos), que responden "pasa / no pasa" sin mostrar precios ni estadísticas. La exploración y el perfil de spread usan únicamente datos de desarrollo.
+
+> USD/JPY tuvo una tendencia alcista muy fuerte entre 2021 y 2024. Buy & hold va a verse muy bien en ese periodo: por eso es una referencia obligatoria.
+
+---
+
+## 6. Diseño inicial (ajustable con experimentos)
+
+### 6.1 Entradas de la red (~16, todas normalizadas)
+
+| # | Entrada | Por qué |
+|---|---|---|
+| 1–8 | Retornos logarítmicos de las últimas 8 velas ÷ ATR(14) | Movimiento reciente, independiente del nivel de precio |
+| 9 | (Cierre − EMA20) ÷ ATR | Posición respecto a la tendencia corta |
+| 10 | (Cierre − EMA50) ÷ ATR | Posición respecto a la tendencia media |
+| 11 | ATR(14) ÷ ATR(100) | Régimen de volatilidad |
+| 12 | RSI(14) escalado a [−1, 1] | Momento |
+| 13–14 | sin / cos de la hora UTC | Sesiones (Tokio, Londres, Nueva York) |
+| 15 | Posición actual (−1, 0, 1) | La red sabe si ya está dentro |
+| 16 | PnL no realizado ÷ ATR | Contexto para salir |
+
+Analogía con el Hill Climb: allá las 14 entradas describían el terreno que venía; aquí describen el "terreno" de precios que acaba de pasar.
+
+### 6.2 Red
+
+- MLP 16 → 12 (tanh) → 3 (argmax: largo / fuera / corto).
+- ~243 parámetros (16·12 + 12 + 12·3 + 3).
+- **Evaluación (v1.2):** en cada vela se evalúa toda la población a la vez con `np.einsum`, pero las velas se recorren **una por una, en orden**. Las entradas 15 y 16 (posición y PnL no realizado) dependen de las decisiones anteriores de cada red, así que no se pueden calcular todas las velas de golpe. Las entradas 1–14 dependen solo del precio y la hora, y sí se precalculan una sola vez para toda la serie.
+
+### 6.3 Algoritmo genético (punto de partida)
+
+- Población 150; elitismo top-5; selección por torneo (k=3).
+- Mutación gaussiana por peso con σ decreciente; cruce uniforme opcional (experimento).
+- 300 generaciones como base.
+- **Ventanas aleatorias por generación:** cada generación evalúa a todos en las mismas K=4 ventanas de 3 meses, elegidas al azar dentro del periodo de desarrollo (equivale a la semilla de terreno por generación del Hill Climb). Así se evoluciona robustez y no memoria de una sola serie.
+
+### 6.4 Fitness (versión 1)
+
+```
+F = media_k(R_neto_k) − κ · desv_k(R_neto_k) − λ · MaxDD − penalización(si operaciones < N_min)
+```
+
+- `R_neto`: retorno neto después de costos en la ventana k.
+- κ = 0.5, λ = 0.5, N_min = 20 operaciones por ventana (valores iniciales).
+- Se reporta además: Sharpe anualizado, profit factor, % de aciertos, número de operaciones y exposición.
+
+### 6.5 Modelo de costos
+
+- Spread: real (ASK − BID) de los datos.
+- Deslizamiento: 0.2 pips por lado (configurable).
+- Comisión: 0 (bróker con spread), configurable.
+- Swap nocturno: **Fase 5, refinamiento** (en USD/JPY el carry es grande y distinto para largos y cortos).
+
+### 6.6 Reglas de horario y spread (v1.1)
+
+El spread se amplía mucho en el rollover diario (17:00 de Nueva York), en la apertura del domingo y en noticias fuertes. Estas reglas son **externas a la red**: la red decide y las reglas filtran la ejecución. Pine Script no tiene historial confiable de BID/ASK, así que el spread no puede ser una entrada de la red sin romper la paridad.
+
+Todas las horas se calculan en `America/New_York`, para que el horario de verano se ajuste solo. En Colombia el rollover cae a las 16:00 (verano de EE. UU.) o a las 17:00 (invierno).
+
+| # | Regla | Detalle | Python | Pine | Bot |
+|---|---|---|---|---|---|
+| R1 | **Ventana bloqueada** | Sin entradas nuevas de 16:45 a 18:00 NY todos los días, que incluye la primera hora de la apertura del domingo (17:00–18:00 NY). Las salidas sí se permiten. | ✅ | ✅ | ✅ |
+| R2 | **Filtro de spread: cancelar y reevaluar** | Si el spread en el momento de entrar supera `k × mediana(spread de esa hora y día)`, con k = 3 inicial, la entrada **se cancela**. En la vela siguiente la red vuelve a decidir con datos nuevos: no es una entrada tardía automática. Solo aplica a entradas; las salidas siempre se ejecutan. | ✅ (spread en la apertura de t+1 = ASK − BID) | ❌ (no hay BID/ASK; se modela con deslizamiento) | ✅ (precio actual del bróker) |
+| R3 | **Cierre antes del fin de semana** | Cerrar toda posición en la última vela que cierra antes de las 16:30 NY del viernes. | ✅ | ✅ | ✅ |
+| R4 | **Mismas reglas en todas partes** | Los parámetros de R1–R3 viven en un solo archivo (`configs/session_rules.yaml`), y `export_pine.py` los copia al script de Pine. | ✅ | ✅ | ✅ |
+| R5 | **Umbrales medidos, no supuestos** | La mediana de spread por hora y día de la semana sale de los datos de **desarrollo** (2015–2022) en la Fase 1 y se guarda en `data/processed/spread_profile.parquet`. | ✅ | — | ✅ |
+
+**Experimento A/B de R2 (Fase 5.3):** mismo modelo y mismas semillas, con y sin R2, ambos con costos reales. Se conserva R2 solo si mejora el resultado neto o reduce el drawdown sin empeorar el retorno de forma significativa. Se evalúa además k ∈ {2, 3, 4}. El resultado se anota en §11.
+
+---
+
+## 7. Fases
+
+Cada fase tiene: **conceptos a aprender → entregables → criterio de terminado.** Se avanza un módulo a la vez.
+
+### Fase 0 — Entorno y repositorio
+- **Conceptos:** entornos virtuales, estructura de paquetes en Python, git, pytest.
+- **Entregables:** repo con la estructura de `CLAUDE.md`, `pyproject.toml` o `requirements.txt`, `.gitignore`, `.env.example`.
+- **Terminado cuando:** `pytest` corre (aunque sea con un test vacío) y el primer commit está hecho.
+
+### Fase 1 — Datos
+- **Conceptos:** OHLC, BID/ASK, pips, spread, zonas horarias, huecos de fin de semana, formato Parquet.
+- **Entregables:** `scripts/download_data.py`, `src/neuroevo/data.py`, datos en `data/processed/`, con el test sellado en un archivo aparte (§5). Notebook de exploración, solo con datos de desarrollo: distribución de retornos (colas pesadas), volatilidad por hora del día, autocorrelación.
+- **Perfil de spread (R5), solo con datos de desarrollo:** mapa de calor del spread mediano y del percentil 95 por hora NY × día de la semana; zoom al rollover y a la apertura del domingo. Se guarda `spread_profile.parquet`.
+- **Terminado cuando:** hay datos limpios M15 y M30 2015–2026 con tests que verifican que no hay velas duplicadas, que ASK ≥ BID y que los huecos son solo los esperados; y existe el perfil de spread.
+
+### Fase 2 — Backtester y referencias
+- **Conceptos:** simulación vela a vela, look-ahead bias, ejecución en t+1, equity curve, drawdown, Sharpe.
+- **Entregables:** `backtest.py` con costos y reglas R1–R3 (§6.6), cada una activable o desactivable desde `configs/session_rules.yaml`; referencias: buy & hold, cruce de EMAs, agente aleatorio.
+- **Terminado cuando:** tests a mano (una serie de 10 velas con resultado calculado en papel) pasan, hay un test por cada regla R1–R3, y las tres referencias tienen sus métricas en validación.
+
+### Fase 3 — Features y red
+- **Conceptos:** normalización, por qué ATR, codificación cíclica de la hora, forward pass vectorizado.
+- **Entregables:** `features.py`, `network.py` (forward pass de una red y de una población completa en lote).
+- **Terminado cuando:** las features no usan datos futuros (test que lo verifica) y el forward pass en lote coincide con el individual.
+
+### Fase 4 — Algoritmo genético
+- **Conceptos:** presión de selección, elitismo, torneo, mutación y su escala, cruce, diversidad, convergencia prematura.
+- **Entregables:** `ga.py`, `fitness.py`, `scripts/train.py` con configuración en YAML, gráficas de fitness por generación.
+- **Terminado cuando:** el AG mejora la fitness en desarrollo de forma reproducible con semilla fija.
+
+### Fase 5 — Evaluación honesta
+- 5.1 **Walk-forward** sobre desarrollo: entrenar en ventana i, evaluar en ventana i+1.
+- 5.2 **Prueba contra el azar:** distribución de 1 000 redes con pesos aleatorios en validación. La red evolucionada debe superar el percentil 95.
+- 5.3 Comparación con las referencias, experimento de control H1 (§8) y **experimento A/B del filtro de spread R2** (§6.6).
+- ⛔ **Puerta 1** (§8): se decide solo con validación, antes de abrir el test.
+- 5.4 **Abrir el test sellado** (una sola vez) con el modelo elegido y congelado, cuando se pase la Puerta 1 o se agoten sus 3 ciclos. Después de verlo no se modifica ni se reentrena el modelo.
+- **Terminado cuando:** existe `experiments/REPORTE_FASE5.md` con tablas, gráficas y conclusión, sea positiva o negativa.
+
+### Fase 6 — Exportación a Pine Script
+- **Conceptos:** Pine Script v6 (`strategy()`, `ta.*`, arrays y matrices), cálculo en cada vela, diferencias entre feeds de datos.
+- **Entregables:** `export_pine.py`, que genera `pine/neuroevo_usdjpy.pine` con los pesos como literales, las features recalculadas con `ta.*` y las reglas R1 y R3 leídas de `session_rules.yaml` (zona horaria `America/New_York`). R2 no se puede portar a Pine: en el Strategy Tester se compensa con deslizamiento.
+- **Prueba de paridad:** graficar en Pine las features y las salidas de la red y compararlas con Python en las mismas fechas (exportando los datos del gráfico si el plan lo permite, o por muestreo con la ventana de datos). Tolerancia pequeña, porque los feeds de TradingView y Dukascopy no son idénticos.
+- **Terminado cuando:** la paridad pasa en al menos 200 velas de muestra.
+
+### Fase 7 — Validación en TradingView (Ruta A)
+- Strategy Tester con comisión y deslizamiento configurados. TradingView hace backtest sobre un solo precio, así que el spread se modela como deslizamiento o comisión.
+- Forward test en tiempo real: dejar la estrategia en el gráfico y registrar resultados semanales durante 4–6 semanas, o hasta tener ≥ 50 operaciones.
+- **Terminado cuando:** hay un reporte comparando backtest de Python, Strategy Tester y forward test.
+- ⛔ **Puerta 2** (§8).
+
+### Fase 8 — Ruta B: bot en Python con bróker demo
+- **Primero verificar disponibilidad desde Colombia.** Opción principal: API v20 de OANDA en cuenta de práctica (`oandapyV20`). La API **no está disponible en todas las divisiones regionales de OANDA**; si no aplica, alternativa: cuenta demo de MetaTrader 5 con el paquete `MetaTrader5` (solo Windows).
+- **Conceptos:** APIs REST, autenticación por token, bucle por cierre de vela, idempotencia, logs, kill-switch.
+- **Entregables:** `src/neuroevo/live/` con conector, bucle, registro de operaciones y límites de riesgo (tamaño fijo, pérdida diaria máxima, apagado manual). Reglas R1–R3 activas: antes de cada entrada se consulta el BID/ASK actual y se compara con el perfil de spread (R2, si sobrevivió al A/B). Se registra el spread de cada operación para compararlo con el del backtest.
+- **Terminado cuando:** el bot opera 2 semanas en demo sin intervención y sus resultados coinciden con lo que predice el backtester para esas mismas velas.
+
+---
+
+## 8. Puertas de decisión
+
+**Puerta 1 (después de la Fase 5.3, antes de abrir el test)** — se pasa si, en **validación, después de costos**:
+- R_neto > 0 y Sharpe > 0.5;
+- supera a buy & hold, al cruce de EMAs y al percentil 95 de redes aleatorias;
+- ≥ 100 operaciones.
+
+Si **no** se pasa: iterar como máximo 3 ciclos (features, fitness, H1 en lugar de M30), usando solo desarrollo y validación. Cada ciclo se registra, porque elegir varias veces sobre la misma validación la vuelve optimista.
+
+**Confirmación en el test (Fase 5.4):** al pasar la puerta o agotar los 3 ciclos, se abre el test una sola vez con el modelo congelado y se miden los mismos criterios. El resultado es positivo solo si los cumple en validación **y** en test. No se itera después de ver el test.
+
+Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6–8 como ejercicio de ingeniería**, con expectativas explícitas.
+
+**Experimento de control H1:** mismo pipeline en velas de 1 hora. En M15 y M30 el movimiento promedio por vela es pequeño comparado con el spread, así que los costos pesan más. H1 sirve para medir cuánto de lo que se gana o pierde viene de la temporalidad.
+
+**Puerta 2 (después de la Fase 7)** — el forward test no se desvía del backtest más de lo que explicaría el azar (comparar con la distribución de bootstrap del backtest).
+
+---
+
+## 9. Riesgos y mitigaciones
+
+| Riesgo | Mitigación |
+|---|---|
+| Sobreajuste (el AG memoriza ruido) | Ventanas aleatorias por generación, walk-forward, test sellado, prueba contra redes aleatorias |
+| Look-ahead bias | Ejecución en t+1, tests específicos, revisar cada feature |
+| Costos subestimados | Spread real BID/ASK, deslizamiento, swap |
+| Spread ampliado (rollover, apertura del domingo, noticias) | Reglas R1–R3 (§6.6) aplicadas igual en backtest, Pine y bot |
+| Spread de Dukascopy distinto al del bróker demo | Registrar el spread real en la Fase 8 y recalibrar el perfil |
+| Cambio de régimen (intervenciones del BoJ, tasas) | Evaluar por año y por régimen de volatilidad, no solo en total |
+| Diferencia de feeds Dukascopy vs TradingView | Prueba de paridad con tolerancia, Fase 6 |
+| API de bróker no disponible en Colombia | Verificar al inicio de la Fase 8; alternativa MT5 |
+| Webhooks de TradingView (si se usan) | Requieren plan pago y 2FA; no son necesarios para la Ruta A |
+
+---
+
+## 10. Registro de progreso
+
+> Actualizar al terminar cada módulo. Una línea por módulo.
+
+| Fecha | Fase / módulo | Estado | Nota |
+|---|---|---|---|
+| 2026-12-17 | Plan v1.0 | ✅ | Decisiones: Ruta A→B, USD/JPY, M30/M15 (+H1 control) |
+| 2026-12-17 | Plan v1.1 | ✅ | Reglas de horario y spread R1–R5 (§6.6) |
+| 2026-12-22 | Plan v1.2 | ✅ | Puerta 1 solo con validación, test en archivo aparte, evaluación vela a vela |
+
+---
+
+## 11. Registro de decisiones
+
+> Todo cambio al plan se anota aquí con fecha y razón, y se sube la versión.
+
+| Fecha | Decisión | Razón |
+|---|---|---|
+| 2026-12-17 | Agregar H1 como control | Separar el efecto de la temporalidad del efecto del modelo |
+| 2026-12-17 | NumPy puro en lugar de PyTorch | Solo hace falta el forward pass, y así la paridad con Pine es más simple |
+| 2026-12-17 | Entrenamiento offline con datos históricos; tiempo real solo para evaluar con pesos congelados | El tiempo real es demasiado lento para el AG y contaminaría la evaluación |
+| 2026-12-17 | v1.1: reglas R1–R5 de horario y spread | El spread se amplía en el rollover, la apertura del domingo y las noticias |
+| 2026-12-17 | R2 como "cancelar y reevaluar", no "entrar tarde"; se decide con A/B en la Fase 5 | Una entrada pospuesta a ciegas puede llegar tarde; si la red reevalúa, decide con datos nuevos |
+| 2026-12-22 | v1.2: la Puerta 1 se decide solo con validación; el test se abre una vez al final y no se itera después | Iterar después de ver el test lo convierte en otra validación y deja de ser fuera de muestra |
+| 2026-12-22 | v1.2: el test sellado va en un archivo aparte; exploración y perfil de spread solo con desarrollo | Evita que información de 2025–2026 influya en el diseño o en el umbral de R2 |
+| 2026-12-22 | v1.2: evaluación en lote sobre la población, pero vela a vela en el tiempo | Las entradas 15–16 dependen de las decisiones anteriores de cada red |
