@@ -1,7 +1,8 @@
 """Simulador de operaciones vela a vela, con costos (PLAN.md §6.5).
 
 En cada vela, en este orden:
-    1. abre: se ejecuta lo que se decidió al cerrar la vela anterior;
+    1. abre: se ejecuta lo que se decidió al cerrar la vela anterior, si las
+       reglas R1–R3 lo permiten (rules.py);
     2. cierra: se actualiza cuánto vale la cuenta;
     3. se decide: la orden queda pendiente para la apertura siguiente.
 
@@ -14,6 +15,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
+from neuroevo.rules import ExecutionMask
 from neuroevo.spread import PIP
 
 # decide(t, posición, ganancia abierta en pips) -> posición deseada de cada agente:
@@ -44,6 +46,7 @@ class BacktestResult:
     pnl_pips: np.ndarray  # ganancia acumulada al cierre, incluida la abierta
     equity: np.ndarray  # capital al cierre; empieza en 1, tamaño fijo
     trades: pd.DataFrame  # una fila por operación cerrada
+    cancelled: np.ndarray  # entradas que las reglas cancelaron a cada agente
 
 
 def fixed_decisions(targets: np.ndarray) -> Decide:
@@ -72,11 +75,25 @@ def _check_target(target: np.ndarray, n_agents: int) -> np.ndarray:
     return target.astype(np.int8)
 
 
+def _check_mask(mask: ExecutionMask, n_candles: int) -> None:
+    if not mask.can_enter.shape == mask.must_close.shape == (n_candles,):
+        raise ValueError("Las marcas de las reglas no corresponden a estas velas")
+
+
 def run_backtest(
-    candles: pd.DataFrame, decide: Decide, n_agents: int = 1, costs: Costs = Costs()
+    candles: pd.DataFrame,
+    decide: Decide,
+    n_agents: int = 1,
+    costs: Costs = Costs(),
+    mask: ExecutionMask | None = None,
 ) -> BacktestResult:
-    """Recorre las velas en orden y devuelve el resultado neto de cada agente."""
+    """Recorre las velas en orden y devuelve el resultado neto de cada agente.
+
+    `mask` trae las reglas R1–R3 ya evaluadas; sin ella, no se aplica ninguna.
+    """
     _check_candles(candles)
+    if mask is not None:
+        _check_mask(mask, len(candles))
     bid_open, ask_open, bid_close, ask_close = candles[PRICE_COLUMNS].to_numpy(dtype=float).T
     n_candles = len(candles)
     last = n_candles - 1
@@ -93,6 +110,7 @@ def run_backtest(
     pnl_pips = np.zeros((n_candles, n_agents))
     equity = np.ones((n_candles, n_agents))
     closed: list[tuple[np.ndarray, ...]] = []
+    cancelled = np.zeros(n_agents, dtype=int)
 
     def close_positions(mask: np.ndarray, t: int, bid: float, ask: float) -> None:
         """Cierra las posiciones marcadas: el largo vende al BID, el corto compra al ASK."""
@@ -109,6 +127,11 @@ def run_backtest(
 
     for t in range(n_candles):
         # 1. Apertura: se ejecuta la orden pendiente. Sin cambio, no hay costo.
+        if mask is not None and (mask.must_close[t] or not mask.can_enter[t]):
+            blocked = (target != position) & (target != 0)
+            cancelled += blocked
+            # Un giro bloqueado termina fuera: la salida sí se ejecuta.
+            target = np.where(blocked | mask.must_close[t], 0, target).astype(np.int8)
         changed = target != position
         if changed.any():
             close_positions(changed & (position != 0), t, bid_open[t], ask_open[t])
@@ -132,7 +155,8 @@ def run_backtest(
         if t < last:
             target = _check_target(decide(t, position.copy(), unrealized / PIP), n_agents)
 
-    return BacktestResult(positions, pnl_pips, equity, _trades_table(closed, candles.index))
+    trades = _trades_table(closed, candles.index)
+    return BacktestResult(positions, pnl_pips, equity, trades, cancelled)
 
 
 def _trades_table(closed: list[tuple[np.ndarray, ...]], index: pd.DatetimeIndex) -> pd.DataFrame:

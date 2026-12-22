@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.4 (R1 hasta las 18:15; R2 con mediana móvil de 12 semanas)
+- **Versión:** 1.5 (hora exacta de R3 y sin entradas después del cierre del viernes)
 - **Fecha:** 2026-12-22
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -139,7 +139,7 @@ F = media_k(R_neto_k) − κ · desv_k(R_neto_k) − λ · MaxDD − penalizaci�
 - Comisión: 0 (bróker con spread), configurable.
 - Swap nocturno: **Fase 5, refinamiento** (en USD/JPY el carry es grande y distinto para largos y cortos).
 
-### 6.6 Reglas de horario y spread (v1.4)
+### 6.6 Reglas de horario y spread (v1.5)
 
 El spread se amplía mucho en el rollover diario (17:00 de Nueva York), en la apertura del domingo y en noticias fuertes. Estas reglas son **externas a la red**: la red decide y las reglas filtran la ejecución. Pine Script no tiene historial confiable de BID/ASK, así que el spread no puede ser una entrada de la red sin romper la paridad.
 
@@ -149,7 +149,7 @@ Todas las horas se calculan en `America/New_York`, para que el horario de verano
 |---|---|---|---|---|---|
 | R1 | **Ventana bloqueada** | Sin entradas nuevas de 16:45 a 18:15 NY todos los días, incluida la apertura del domingo (17:00 NY). Se puede entrar de nuevo desde las 18:15; en M30, la primera apertura permitida es la de las 18:30. Las salidas sí se permiten. | ✅ | ✅ | ✅ |
 | R2 | **Filtro de spread: cancelar y reevaluar** | Si el spread en el momento de entrar supera `k × spread normal`, con k = 3 inicial, la entrada **se cancela**. En la vela siguiente la red vuelve a decidir con datos nuevos: no es una entrada tardía automática. El *spread normal* es la mediana de las M15 de esa misma hora y día de la semana en las **12 semanas anteriores**, sin incluir el día actual. Con menos de 6 de esos días disponibles, R2 no actúa. Solo aplica a entradas; las salidas siempre se ejecutan. | ✅ (spread en la apertura de t+1 = ASK − BID) | ❌ (no hay BID/ASK; se modela con deslizamiento) | ✅ (precio actual del bróker) |
-| R3 | **Cierre antes del fin de semana** | Cerrar toda posición en la última vela que cierra antes de las 16:30 NY del viernes. | ✅ | ✅ | ✅ |
+| R3 | **Cierre antes del fin de semana** | Cerrar toda posición en la última vela que cierra antes de las 16:30 NY del viernes: se sale a las 16:00 en M30 y H1, y a las 16:15 en M15. Desde ahí no se permite entrar hasta que cierre el mercado. No detecta los cierres anticipados por festivos. | ✅ | ✅ | ✅ |
 | R4 | **Mismas reglas en todas partes** | Los parámetros de R1–R3 viven en un solo archivo (`configs/session_rules.yaml`), y `export_pine.py` los copia al script de Pine. | ✅ | ✅ | ✅ |
 | R5 | **Umbrales medidos, no supuestos** | La mediana y el percentil 95 por hora y día de la semana se miden con datos de **desarrollo** (2015–2022) en la Fase 1 y se guardan en `data/processed/spread_profile.parquet`. Ese perfil es descriptivo; R2 usa la mediana móvil, que en cada momento solo mira el pasado. | ✅ | — | ✅ |
 
@@ -265,6 +265,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 1.3 — Exploración | ✅ | Colas pesadas (49 velas M30 > 10σ; gaussiana: 0). Dirección ≈ caminata aleatoria (ρ₁ = 0.0008 ± 0.0088); la volatilidad sí tiene memoria (ρ₁ = 0.27). Pendiente para la Fase 3: evaluar hora de Nueva York en lugar de UTC en las entradas 13–14 |
 | 2026-12-22 | Fase 1.4 — Perfil de spread | ✅ | Mediana de 0.3 pips en horas normales, 2.2 en el rollover y 5.8 en la apertura del domingo. En 2022 el spread mediano subió a 0.7 |
 | 2026-12-22 | Fase 2.1 — Motor del backtester | ✅ | Ejecución en t+1, costos por lado, N agentes a la vez, tamaño fijo sin reinversión. Coincide con 10 velas a mano y con una contabilidad de caja independiente. Al azar en desarrollo (M30, 1 vela por operación): −0.91 ± 0.01 pips por operación, igual al costo medio |
+| 2026-12-22 | Fase 2.2 — Reglas R1–R3 | ✅ | `configs/session_rules.yaml` y `rules.py`; frenan entradas, nunca salidas. Al azar en desarrollo (M30), el costo baja de 0.91 a 0.78 pips por operación; cancelan el 9.6 % de las entradas |
 
 ---
 
@@ -285,3 +286,5 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | v1.3: descargar solo M15 y construir M30 y H1 agrupándola | Menos pedidos y temporalidades coherentes entre sí. En dos semanas de 2015, la M30 agrupada fue idéntica a la descargada (BID y ASK) |
 | 2026-12-22 | v1.4: R1 termina a las 18:15, no a las 18:00 | A las 18:00 el spread mediano (1.0 pips) sigue siendo el triple del normal; a las 18:15 baja a 0.6 |
 | 2026-12-22 | v1.4: R2 compara con la mediana de las 12 semanas anteriores, no con la de 2015–2022 | El spread no es estacionario: con la mediana fija, R2 cancelaría cerca del 12 % de las entradas de 2022, contra 1 % con la móvil. Además, la fija usaba datos futuros |
+| 2026-12-22 | v1.5: R3 fija la hora de salida por temporalidad y bloquea entradas hasta el cierre del viernes | El texto anterior era ambiguo, y la red podía volver a entrar a las 16:30 y pasar el fin de semana dentro |
+| 2026-12-22 | v1.5: sin calendario de festivos en R3 | En 8 años solo 4 fines de semana quedaron sin cubrir (Navidad y Año Nuevo), con saltos de 17 pips como máximo; el calendario complicaría el Pine Script |
