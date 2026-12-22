@@ -10,7 +10,8 @@ Neuroevolución (algoritmo genético, sin backpropagation) de una red neuronal p
 
 - **Fase 1 (datos), terminada:** ver la [exploración](notebooks/01_exploracion.ipynb) y el [perfil de spread](notebooks/02_spread.ipynb).
 - **Fase 2 (backtester y referencias), terminada:** ver los [resultados de las referencias](experiments/EXP-000/notes.md).
-- **Sigue la Fase 3:** entradas de la red y la red misma.
+- **Fase 3 (entradas y red), terminada.**
+- **Sigue la Fase 4:** el algoritmo genético.
 
 El plan completo y el registro de progreso están en [PLAN.md](PLAN.md).
 

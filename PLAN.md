@@ -273,6 +273,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 2.2 — Reglas R1–R3 | ✅ | `configs/session_rules.yaml` y `rules.py`; frenan entradas, nunca salidas. Al azar en desarrollo (M30), el costo baja de 0.91 a 0.78 pips por operación; cancelan el 9.6 % de las entradas |
 | 2026-12-22 | Fase 2.3 — Métricas y referencias | ✅ | EXP-000, validación M30: buy & hold +20.0 % (Sharpe 0.88 ± 0.70), EMA 20/50 +3.4 %, azar con sorteo diario −1.9 % de mediana y +17.4 % en el percentil 95. El 19 % de esos agentes al azar supera un Sharpe de 0.5 |
 | 2026-12-22 | Fase 3.1 — Entradas de la red | ✅ | `features.py`; coincide con una segunda implementación vela a vela, como en Pine. σ entre 0.9 y 1.1 en M15, M30 y H1. El RSI y la distancia a la EMA20 son casi la misma entrada (correlación 0.98): primera candidata a reemplazo si se itera en la Fase 5. Pendiente para la Fase 4: revisar el factor de la entrada 16 |
+| 2026-12-22 | Fase 3.2 — Red | ✅ | `network.py`: genoma de 243 números, pesos iniciales con σ = 0.3. El lote coincide exactamente con cada red por separado. Redes al azar en 4 ventanas de 3 meses de desarrollo: unas 830 operaciones y −6.5 % de mediana; ninguna de 150 gana en las 4 |
 
 ---
 
