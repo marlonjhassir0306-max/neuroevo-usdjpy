@@ -82,6 +82,7 @@ python scripts/run_baselines.py --config configs/baselines.yaml
 python scripts/train.py --config configs/exp001.yaml
 python scripts/walkforward.py --config configs/exp002.yaml
 python scripts/random_test.py --config configs/exp003.yaml
+python scripts/spread_filter_test.py --config configs/exp006.yaml
 ```
 
 ## Formato de cada experimento

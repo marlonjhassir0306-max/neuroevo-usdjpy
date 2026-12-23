@@ -1,0 +1,984 @@
+{
+  "averages": {
+    "2": {
+      "net_return": -0.012197,
+      "max_drawdown": 0.05748,
+      "trades": 445.2,
+      "cancelled": 124.12
+    },
+    "3": {
+      "net_return": -0.013032,
+      "max_drawdown": 0.057783,
+      "trades": 451.92,
+      "cancelled": 106.24
+    },
+    "4": {
+      "net_return": -0.00994,
+      "max_drawdown": 0.05663,
+      "trades": 454.48,
+      "cancelled": 101.24
+    },
+    "off": {
+      "net_return": -0.011877,
+      "max_drawdown": 0.058441,
+      "trades": 458.24,
+      "cancelled": 94.28
+    }
+  },
+  "return_vs_off": {
+    "2": {
+      "mean": -0.00032,
+      "error": 0.003508,
+      "better": 11,
+      "worse": 14
+    },
+    "3": {
+      "mean": -0.001155,
+      "error": 0.002035,
+      "better": 12,
+      "worse": 13
+    },
+    "4": {
+      "mean": 0.001937,
+      "error": 0.001849,
+      "better": 13,
+      "worse": 10
+    }
+  },
+  "drawdown_vs_off": {
+    "2": {
+      "mean": -0.000961,
+      "error": 0.001711,
+      "better": 11,
+      "worse": 12
+    },
+    "3": {
+      "mean": -0.000657,
+      "error": 0.00115,
+      "better": 11,
+      "worse": 12
+    },
+    "4": {
+      "mean": -0.001811,
+      "error": 0.000918,
+      "better": 6,
+      "worse": 13
+    }
+  },
+  "return_vs_3": {
+    "2": {
+      "mean": 0.000834,
+      "error": 0.002596,
+      "better": 12,
+      "worse": 13
+    },
+    "4": {
+      "mean": 0.003091,
+      "error": 0.001064,
+      "better": 18,
+      "worse": 5
+    }
+  },
+  "runs": [
+    {
+      "net_return": -0.028469,
+      "max_drawdown": 0.059751,
+      "trades": 426,
+      "cancelled": 18,
+      "period": "val",
+      "seed": 1,
+      "limit": "off"
+    },
+    {
+      "net_return": 0.002389,
+      "max_drawdown": 0.058521,
+      "trades": 626,
+      "cancelled": 42,
+      "period": "val",
+      "seed": 2,
+      "limit": "off"
+    },
+    {
+      "net_return": 0.124865,
+      "max_drawdown": 0.077628,
+      "trades": 882,
+      "cancelled": 440,
+      "period": "val",
+      "seed": 3,
+      "limit": "off"
+    },
+    {
+      "net_return": 0.00145,
+      "max_drawdown": 0.044752,
+      "trades": 391,
+      "cancelled": 11,
+      "period": "val",
+      "seed": 4,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.014284,
+      "max_drawdown": 0.037129,
+      "trades": 413,
+      "cancelled": 6,
+      "period": "val",
+      "seed": 5,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.064629,
+      "max_drawdown": 0.085182,
+      "trades": 810,
+      "cancelled": 242,
+      "period": "2019",
+      "seed": 1,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.054932,
+      "max_drawdown": 0.05896,
+      "trades": 264,
+      "cancelled": 21,
+      "period": "2019",
+      "seed": 2,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.065646,
+      "max_drawdown": 0.097392,
+      "trades": 652,
+      "cancelled": 231,
+      "period": "2019",
+      "seed": 3,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.032625,
+      "max_drawdown": 0.039362,
+      "trades": 300,
+      "cancelled": 3,
+      "period": "2019",
+      "seed": 4,
+      "limit": "off"
+    },
+    {
+      "net_return": 0.01848,
+      "max_drawdown": 0.056209,
+      "trades": 591,
+      "cancelled": 217,
+      "period": "2019",
+      "seed": 5,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.037699,
+      "max_drawdown": 0.041604,
+      "trades": 515,
+      "cancelled": 7,
+      "period": "2020",
+      "seed": 1,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.015616,
+      "max_drawdown": 0.025158,
+      "trades": 237,
+      "cancelled": 12,
+      "period": "2020",
+      "seed": 2,
+      "limit": "off"
+    },
+    {
+      "net_return": 0.038307,
+      "max_drawdown": 0.066913,
+      "trades": 341,
+      "cancelled": 208,
+      "period": "2020",
+      "seed": 3,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.026277,
+      "max_drawdown": 0.05661,
+      "trades": 295,
+      "cancelled": 24,
+      "period": "2020",
+      "seed": 4,
+      "limit": "off"
+    },
+    {
+      "net_return": 0.019766,
+      "max_drawdown": 0.035739,
+      "trades": 499,
+      "cancelled": 31,
+      "period": "2020",
+      "seed": 5,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.041421,
+      "max_drawdown": 0.042371,
+      "trades": 496,
+      "cancelled": 17,
+      "period": "2021",
+      "seed": 1,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.042643,
+      "max_drawdown": 0.045128,
+      "trades": 387,
+      "cancelled": 4,
+      "period": "2021",
+      "seed": 2,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.083268,
+      "max_drawdown": 0.106121,
+      "trades": 363,
+      "cancelled": 139,
+      "period": "2021",
+      "seed": 3,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.097312,
+      "max_drawdown": 0.120437,
+      "trades": 600,
+      "cancelled": 216,
+      "period": "2021",
+      "seed": 4,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.087319,
+      "max_drawdown": 0.105684,
+      "trades": 660,
+      "cancelled": 230,
+      "period": "2021",
+      "seed": 5,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.005671,
+      "max_drawdown": 0.031888,
+      "trades": 332,
+      "cancelled": 0,
+      "period": "2022",
+      "seed": 1,
+      "limit": "off"
+    },
+    {
+      "net_return": 0.03764,
+      "max_drawdown": 0.018024,
+      "trades": 226,
+      "cancelled": 6,
+      "period": "2022",
+      "seed": 2,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.0323,
+      "max_drawdown": 0.041928,
+      "trades": 283,
+      "cancelled": 11,
+      "period": "2022",
+      "seed": 3,
+      "limit": "off"
+    },
+    {
+      "net_return": 0.157575,
+      "max_drawdown": 0.093698,
+      "trades": 545,
+      "cancelled": 212,
+      "period": "2022",
+      "seed": 4,
+      "limit": "off"
+    },
+    {
+      "net_return": 0.032711,
+      "max_drawdown": 0.014833,
+      "trades": 322,
+      "cancelled": 9,
+      "period": "2022",
+      "seed": 5,
+      "limit": "off"
+    },
+    {
+      "net_return": -0.031642,
+      "max_drawdown": 0.064807,
+      "trades": 402,
+      "cancelled": 53,
+      "period": "val",
+      "seed": 1,
+      "limit": "2"
+    },
+    {
+      "net_return": 0.01123,
+      "max_drawdown": 0.041378,
+      "trades": 589,
+      "cancelled": 90,
+      "period": "val",
+      "seed": 2,
+      "limit": "2"
+    },
+    {
+      "net_return": 0.092439,
+      "max_drawdown": 0.088111,
+      "trades": 877,
+      "cancelled": 542,
+      "period": "val",
+      "seed": 3,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.007909,
+      "max_drawdown": 0.040443,
+      "trades": 367,
+      "cancelled": 49,
+      "period": "val",
+      "seed": 4,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.029476,
+      "max_drawdown": 0.046431,
+      "trades": 394,
+      "cancelled": 28,
+      "period": "val",
+      "seed": 5,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.0636,
+      "max_drawdown": 0.084245,
+      "trades": 813,
+      "cancelled": 260,
+      "period": "2019",
+      "seed": 1,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.055625,
+      "max_drawdown": 0.058815,
+      "trades": 259,
+      "cancelled": 28,
+      "period": "2019",
+      "seed": 2,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.070231,
+      "max_drawdown": 0.101977,
+      "trades": 651,
+      "cancelled": 267,
+      "period": "2019",
+      "seed": 3,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.024889,
+      "max_drawdown": 0.034595,
+      "trades": 295,
+      "cancelled": 9,
+      "period": "2019",
+      "seed": 4,
+      "limit": "2"
+    },
+    {
+      "net_return": 0.016405,
+      "max_drawdown": 0.055869,
+      "trades": 589,
+      "cancelled": 237,
+      "period": "2019",
+      "seed": 5,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.045748,
+      "max_drawdown": 0.049855,
+      "trades": 483,
+      "cancelled": 48,
+      "period": "2020",
+      "seed": 1,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.028216,
+      "max_drawdown": 0.029209,
+      "trades": 213,
+      "cancelled": 40,
+      "period": "2020",
+      "seed": 2,
+      "limit": "2"
+    },
+    {
+      "net_return": 0.099389,
+      "max_drawdown": 0.042892,
+      "trades": 333,
+      "cancelled": 317,
+      "period": "2020",
+      "seed": 3,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.023299,
+      "max_drawdown": 0.037591,
+      "trades": 276,
+      "cancelled": 51,
+      "period": "2020",
+      "seed": 4,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.008418,
+      "max_drawdown": 0.036035,
+      "trades": 466,
+      "cancelled": 72,
+      "period": "2020",
+      "seed": 5,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.036048,
+      "max_drawdown": 0.036998,
+      "trades": 482,
+      "cancelled": 35,
+      "period": "2021",
+      "seed": 1,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.041353,
+      "max_drawdown": 0.043837,
+      "trades": 376,
+      "cancelled": 15,
+      "period": "2021",
+      "seed": 2,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.084966,
+      "max_drawdown": 0.107819,
+      "trades": 364,
+      "cancelled": 143,
+      "period": "2021",
+      "seed": 3,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.102123,
+      "max_drawdown": 0.127428,
+      "trades": 588,
+      "cancelled": 244,
+      "period": "2021",
+      "seed": 4,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.077694,
+      "max_drawdown": 0.102565,
+      "trades": 656,
+      "cancelled": 255,
+      "period": "2021",
+      "seed": 5,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.019632,
+      "max_drawdown": 0.040049,
+      "trades": 317,
+      "cancelled": 21,
+      "period": "2022",
+      "seed": 1,
+      "limit": "2"
+    },
+    {
+      "net_return": 0.0351,
+      "max_drawdown": 0.018024,
+      "trades": 222,
+      "cancelled": 11,
+      "period": "2022",
+      "seed": 2,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.030001,
+      "max_drawdown": 0.043587,
+      "trades": 270,
+      "cancelled": 27,
+      "period": "2022",
+      "seed": 3,
+      "limit": "2"
+    },
+    {
+      "net_return": 0.184186,
+      "max_drawdown": 0.089613,
+      "trades": 532,
+      "cancelled": 244,
+      "period": "2022",
+      "seed": 4,
+      "limit": "2"
+    },
+    {
+      "net_return": 0.037186,
+      "max_drawdown": 0.014833,
+      "trades": 316,
+      "cancelled": 17,
+      "period": "2022",
+      "seed": 5,
+      "limit": "2"
+    },
+    {
+      "net_return": -0.026929,
+      "max_drawdown": 0.058212,
+      "trades": 414,
+      "cancelled": 33,
+      "period": "val",
+      "seed": 1,
+      "limit": "3"
+    },
+    {
+      "net_return": 0.013324,
+      "max_drawdown": 0.046867,
+      "trades": 608,
+      "cancelled": 65,
+      "period": "val",
+      "seed": 2,
+      "limit": "3"
+    },
+    {
+      "net_return": 0.106192,
+      "max_drawdown": 0.077853,
+      "trades": 875,
+      "cancelled": 470,
+      "period": "val",
+      "seed": 3,
+      "limit": "3"
+    },
+    {
+      "net_return": 0.011442,
+      "max_drawdown": 0.031216,
+      "trades": 378,
+      "cancelled": 27,
+      "period": "val",
+      "seed": 4,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.018301,
+      "max_drawdown": 0.041184,
+      "trades": 409,
+      "cancelled": 12,
+      "period": "val",
+      "seed": 5,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.065587,
+      "max_drawdown": 0.086232,
+      "trades": 810,
+      "cancelled": 245,
+      "period": "2019",
+      "seed": 1,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.0531,
+      "max_drawdown": 0.057128,
+      "trades": 262,
+      "cancelled": 23,
+      "period": "2019",
+      "seed": 2,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.069353,
+      "max_drawdown": 0.101099,
+      "trades": 652,
+      "cancelled": 245,
+      "period": "2019",
+      "seed": 3,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.029134,
+      "max_drawdown": 0.03587,
+      "trades": 298,
+      "cancelled": 6,
+      "period": "2019",
+      "seed": 4,
+      "limit": "3"
+    },
+    {
+      "net_return": 0.01701,
+      "max_drawdown": 0.055589,
+      "trades": 590,
+      "cancelled": 229,
+      "period": "2019",
+      "seed": 5,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.044475,
+      "max_drawdown": 0.04838,
+      "trades": 498,
+      "cancelled": 28,
+      "period": "2020",
+      "seed": 1,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.028994,
+      "max_drawdown": 0.029987,
+      "trades": 222,
+      "cancelled": 30,
+      "period": "2020",
+      "seed": 2,
+      "limit": "3"
+    },
+    {
+      "net_return": 0.043206,
+      "max_drawdown": 0.071744,
+      "trades": 331,
+      "cancelled": 259,
+      "period": "2020",
+      "seed": 3,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.015538,
+      "max_drawdown": 0.044075,
+      "trades": 283,
+      "cancelled": 38,
+      "period": "2020",
+      "seed": 4,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.006503,
+      "max_drawdown": 0.035739,
+      "trades": 481,
+      "cancelled": 51,
+      "period": "2020",
+      "seed": 5,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.040693,
+      "max_drawdown": 0.041643,
+      "trades": 492,
+      "cancelled": 21,
+      "period": "2021",
+      "seed": 1,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.042228,
+      "max_drawdown": 0.044713,
+      "trades": 386,
+      "cancelled": 5,
+      "period": "2021",
+      "seed": 2,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.085668,
+      "max_drawdown": 0.108521,
+      "trades": 366,
+      "cancelled": 141,
+      "period": "2021",
+      "seed": 3,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.101461,
+      "max_drawdown": 0.127188,
+      "trades": 596,
+      "cancelled": 223,
+      "period": "2021",
+      "seed": 4,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.081321,
+      "max_drawdown": 0.104576,
+      "trades": 658,
+      "cancelled": 235,
+      "period": "2021",
+      "seed": 5,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.023187,
+      "max_drawdown": 0.036926,
+      "trades": 327,
+      "cancelled": 7,
+      "period": "2022",
+      "seed": 1,
+      "limit": "3"
+    },
+    {
+      "net_return": 0.03549,
+      "max_drawdown": 0.018024,
+      "trades": 225,
+      "cancelled": 7,
+      "period": "2022",
+      "seed": 2,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.033893,
+      "max_drawdown": 0.043521,
+      "trades": 279,
+      "cancelled": 15,
+      "period": "2022",
+      "seed": 3,
+      "limit": "3"
+    },
+    {
+      "net_return": 0.179218,
+      "max_drawdown": 0.083467,
+      "trades": 541,
+      "cancelled": 227,
+      "period": "2022",
+      "seed": 4,
+      "limit": "3"
+    },
+    {
+      "net_return": 0.034692,
+      "max_drawdown": 0.014833,
+      "trades": 317,
+      "cancelled": 14,
+      "period": "2022",
+      "seed": 5,
+      "limit": "3"
+    },
+    {
+      "net_return": -0.025031,
+      "max_drawdown": 0.056314,
+      "trades": 418,
+      "cancelled": 28,
+      "period": "val",
+      "seed": 1,
+      "limit": "4"
+    },
+    {
+      "net_return": 0.024114,
+      "max_drawdown": 0.048943,
+      "trades": 615,
+      "cancelled": 57,
+      "period": "val",
+      "seed": 2,
+      "limit": "4"
+    },
+    {
+      "net_return": 0.107789,
+      "max_drawdown": 0.077853,
+      "trades": 877,
+      "cancelled": 466,
+      "period": "val",
+      "seed": 3,
+      "limit": "4"
+    },
+    {
+      "net_return": 0.018779,
+      "max_drawdown": 0.031216,
+      "trades": 382,
+      "cancelled": 23,
+      "period": "val",
+      "seed": 4,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.016748,
+      "max_drawdown": 0.038755,
+      "trades": 411,
+      "cancelled": 9,
+      "period": "val",
+      "seed": 5,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.065679,
+      "max_drawdown": 0.086232,
+      "trades": 810,
+      "cancelled": 244,
+      "period": "2019",
+      "seed": 1,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.0531,
+      "max_drawdown": 0.057128,
+      "trades": 262,
+      "cancelled": 23,
+      "period": "2019",
+      "seed": 2,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.070566,
+      "max_drawdown": 0.102312,
+      "trades": 652,
+      "cancelled": 241,
+      "period": "2019",
+      "seed": 3,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.03163,
+      "max_drawdown": 0.038367,
+      "trades": 299,
+      "cancelled": 4,
+      "period": "2019",
+      "seed": 4,
+      "limit": "4"
+    },
+    {
+      "net_return": 0.01801,
+      "max_drawdown": 0.056209,
+      "trades": 590,
+      "cancelled": 226,
+      "period": "2019",
+      "seed": 5,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.032198,
+      "max_drawdown": 0.039256,
+      "trades": 506,
+      "cancelled": 18,
+      "period": "2020",
+      "seed": 1,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.018466,
+      "max_drawdown": 0.022623,
+      "trades": 229,
+      "cancelled": 22,
+      "period": "2020",
+      "seed": 2,
+      "limit": "4"
+    },
+    {
+      "net_return": 0.036335,
+      "max_drawdown": 0.068235,
+      "trades": 335,
+      "cancelled": 232,
+      "period": "2020",
+      "seed": 3,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.010758,
+      "max_drawdown": 0.041357,
+      "trades": 287,
+      "cancelled": 33,
+      "period": "2020",
+      "seed": 4,
+      "limit": "4"
+    },
+    {
+      "net_return": 0.007598,
+      "max_drawdown": 0.035739,
+      "trades": 489,
+      "cancelled": 42,
+      "period": "2020",
+      "seed": 5,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.040518,
+      "max_drawdown": 0.041468,
+      "trades": 494,
+      "cancelled": 19,
+      "period": "2021",
+      "seed": 1,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.042228,
+      "max_drawdown": 0.044713,
+      "trades": 386,
+      "cancelled": 5,
+      "period": "2021",
+      "seed": 2,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.083268,
+      "max_drawdown": 0.106121,
+      "trades": 363,
+      "cancelled": 139,
+      "period": "2021",
+      "seed": 3,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.094457,
+      "max_drawdown": 0.120437,
+      "trades": 598,
+      "cancelled": 219,
+      "period": "2021",
+      "seed": 4,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.084994,
+      "max_drawdown": 0.104719,
+      "trades": 659,
+      "cancelled": 233,
+      "period": "2021",
+      "seed": 5,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.012118,
+      "max_drawdown": 0.031888,
+      "trades": 330,
+      "cancelled": 3,
+      "period": "2022",
+      "seed": 1,
+      "limit": "4"
+    },
+    {
+      "net_return": 0.03764,
+      "max_drawdown": 0.018024,
+      "trades": 226,
+      "cancelled": 6,
+      "period": "2022",
+      "seed": 2,
+      "limit": "4"
+    },
+    {
+      "net_return": -0.033862,
+      "max_drawdown": 0.04349,
+      "trades": 282,
+      "cancelled": 12,
+      "period": "2022",
+      "seed": 3,
+      "limit": "4"
+    },
+    {
+      "net_return": 0.180624,
+      "max_drawdown": 0.089523,
+      "trades": 543,
+      "cancelled": 215,
+      "period": "2022",
+      "seed": 4,
+      "limit": "4"
+    },
+    {
+      "net_return": 0.036219,
+      "max_drawdown": 0.014833,
+      "trades": 319,
+      "cancelled": 12,
+      "period": "2022",
+      "seed": 5,
+      "limit": "4"
+    }
+  ]
+}

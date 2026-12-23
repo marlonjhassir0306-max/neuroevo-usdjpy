@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.9 (prueba de desplazamiento en el tiempo y candidata a primer ciclo de mejora)
+- **Versión:** 1.10 (H1 cuenta como ciclo 1, swap antes de la Puerta 1, límite de R2)
 - **Fecha:** 2026-12-22
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -164,6 +164,8 @@ Todas las horas se calculan en `America/New_York`, para que el horario de verano
 
 **Experimento A/B de R2 (Fase 5.3):** mismo modelo y mismas semillas, con y sin R2, ambos con costos reales. Se conserva R2 solo si mejora el resultado neto o reduce el drawdown sin empeorar el retorno de forma significativa. Se evalúa además k ∈ {2, 3, 4}. El resultado se anota en §11.
 
+**Resultado (v1.10, EXP-006):** R2 se queda y su límite pasa a k = 4 desde los entrenamientos del ciclo 2. Los experimentos EXP-001 a 007 y la revisión de la candidata de H1 usan k = 3; `session_rules.yaml` se cambia al empezar el ciclo 2.
+
 ---
 
 ## 7. Fases
@@ -234,7 +236,9 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 
 Si **no** se pasa: iterar como máximo 3 ciclos (features, fitness, H1 en lugar de M30), usando solo desarrollo y validación. Cada ciclo se registra, porque elegir varias veces sobre la misma validación la vuelve optimista.
 
-**Candidata al ciclo 1 (v1.9):** entrenar solo con datos recientes. Hipótesis: el mercado cambia tanto que los años viejos estorban. Se mide con el walk-forward, con los mismos exámenes (2019–2022) y 2 años de entrenamiento en lugar de 4. Por decidir antes de la Fase 5.4: si el modelo final se reentrena con los datos más recientes antes de llevarlo a TradingView.
+**Ciclos usados (v1.10): 1 de 3.**
+- **Ciclo 1:** H1 en lugar de M30 (EXP-004, 005 y 007). Su candidata supera a buy & hold por 0.3 puntos sin contar el swap, pero el walk-forward falla. Antes de decidir la Puerta 1 se agrega el swap (§6.5) y se vuelve a comparar. El test sigue sellado.
+- **Ciclo 2 (siguiente):** entrenar solo con datos recientes. Hipótesis: el mercado cambia tanto que los años viejos estorban. Se mide con el walk-forward, con los mismos exámenes (2019–2022) y 2 años de entrenamiento en lugar de 4. Por decidir antes de la Fase 5.4: si el modelo final se reentrena con los datos más recientes antes de llevarlo a TradingView.
 
 **Confirmación en el test (Fase 5.4):** al pasar la puerta o agotar los 3 ciclos, se abre el test una sola vez con el modelo congelado y se miden los mismos criterios. El resultado es positivo solo si los cumple en validación **y** en test. No se itera después de ver el test.
 
@@ -286,6 +290,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 4.3 — Entrenamiento | ✅ | `scripts/train.py`, EXP-001 con 5 semillas (2 min cada una). La nota en desarrollo sube de −3.6 % a +0.6 % en promedio; en validación se estanca en −0.4 %: sobreajuste. Candidata (semilla 3): +10.6 % en validación contra +20.0 % de buy & hold |
 | 2026-12-22 | Fase 5.1 — Walk-forward | ✅ | EXP-002: 4 exámenes anuales (2019–2022) × 5 semillas. Nota media +1.9 % al entrenar y −1.1 % en el examen; habilidad positiva solo en 2022. Sin indicios de habilidad con estos parámetros |
 | 2026-12-22 | Fase 5.2 — Prueba contra el azar | ✅ | EXP-003, candidata en validación: percentil 99.6 frente a redes aleatorias (cumple el criterio) y 70.5 frente a sus copias corridas en el tiempo: no se detecta que sepa cuándo entrar |
+| 2026-12-23 | Fase 5.3 — Control H1 y filtro R2 | ✅ | EXP-004 a 007. Walk-forward en H1 igual de malo que en M30 (nota −1.2 %, 0 de 4 años con habilidad). La candidata de H1 iguala a buy & hold en validación (+20.3 % contra +20.0 %, sin swap). R2 casi no influye. Puerta 1: M30 no pasa; H1 queda pendiente del swap |
 
 ---
 
@@ -316,3 +321,6 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | v1.8: mutación con σ de 0.1 a 0.02 | El plan no fijaba los valores. Con 0.1 el hijo cambia el 21 % de las decisiones del padre (explora) y con 0.02 el 5 % (afina). Con σ fijo en 0.3 los pesos crecen 10 veces y el resultado empeora |
 | 2026-12-22 | v1.9: prueba de desplazamiento en el tiempo como diagnóstico de la Fase 5.2 | Las redes aleatorias pierden casi todo en costos: superarlas solo demuestra que la red aprendió a operar menos |
 | 2026-12-22 | v1.9: entrenar con datos recientes queda como candidata al ciclo 1 | En 2021 perdieron redes entrenadas con 2017–2020. Menos datos también facilitan el sobreajuste, así que hay que medirlo |
+| 2026-12-23 | v1.10: H1 cuenta como el ciclo 1 de mejora | Dio una segunda candidata medida en la misma validación: no contarla escondería esa segunda oportunidad |
+| 2026-12-23 | v1.10: agregar el swap antes de decidir la Puerta 1 para H1 | La diferencia con buy & hold es de 0.3 puntos. En 2023–2024 los largos cobraban intereses, y buy & hold estuvo largo todo el tiempo |
+| 2026-12-23 | v1.10: R2 se queda, con k = 4 desde el ciclo 2 | R2 con k = 3 no mejora el retorno (−0.12 ± 0.20 puntos). k = 4 supera a k = 3 por 0.31 ± 0.13 contando por periodo: evidencia débil, pero cancela menos entradas y conserva la protección ante spreads extremos |

@@ -1,0 +1,105 @@
+{
+  "candidate_seed": 1,
+  "runs": [
+    {
+      "seed": 1,
+      "candidate": true,
+      "net_return": 0.203248,
+      "trades": 925,
+      "random_networks": {
+        "percentile": 99.9,
+        "rivals_mean": -0.259537,
+        "rivals_std": 0.153145,
+        "rivals_p95": -0.003826,
+        "rivals_median_trades": 3342.0
+      },
+      "time_shifts": {
+        "percentile": 93.9,
+        "rivals_mean": 0.029608,
+        "rivals_std": 0.109867,
+        "rivals_p95": 0.218549,
+        "rivals_median_trades": 976.0
+      }
+    },
+    {
+      "seed": 2,
+      "candidate": false,
+      "net_return": 0.035336,
+      "trades": 688,
+      "random_networks": {
+        "percentile": 97.3,
+        "rivals_mean": -0.259537,
+        "rivals_std": 0.153145,
+        "rivals_p95": -0.003826,
+        "rivals_median_trades": 3342.0
+      },
+      "time_shifts": {
+        "percentile": 88.1,
+        "rivals_mean": -0.018347,
+        "rivals_std": 0.045571,
+        "rivals_p95": 0.056194,
+        "rivals_median_trades": 647.0
+      }
+    },
+    {
+      "seed": 3,
+      "candidate": false,
+      "net_return": -0.023177,
+      "trades": 276,
+      "random_networks": {
+        "percentile": 94.1,
+        "rivals_mean": -0.259537,
+        "rivals_std": 0.153145,
+        "rivals_p95": -0.003826,
+        "rivals_median_trades": 3342.0
+      },
+      "time_shifts": {
+        "percentile": 63.3,
+        "rivals_mean": -0.030218,
+        "rivals_std": 0.02481,
+        "rivals_p95": 0.014361,
+        "rivals_median_trades": 254.0
+      }
+    },
+    {
+      "seed": 4,
+      "candidate": false,
+      "net_return": -0.00196,
+      "trades": 442,
+      "random_networks": {
+        "percentile": 95.1,
+        "rivals_mean": -0.259537,
+        "rivals_std": 0.153145,
+        "rivals_p95": -0.003826,
+        "rivals_median_trades": 3342.0
+      },
+      "time_shifts": {
+        "percentile": 67.4,
+        "rivals_mean": -0.01594,
+        "rivals_std": 0.034164,
+        "rivals_p95": 0.044056,
+        "rivals_median_trades": 413.0
+      }
+    },
+    {
+      "seed": 5,
+      "candidate": false,
+      "net_return": 0.009664,
+      "trades": 810,
+      "random_networks": {
+        "percentile": 95.5,
+        "rivals_mean": -0.259537,
+        "rivals_std": 0.153145,
+        "rivals_p95": -0.003826,
+        "rivals_median_trades": 3342.0
+      },
+      "time_shifts": {
+        "percentile": 83.7,
+        "rivals_mean": -0.035927,
+        "rivals_std": 0.04718,
+        "rivals_p95": 0.041779,
+        "rivals_median_trades": 748.0
+      }
+    }
+  ]
+}

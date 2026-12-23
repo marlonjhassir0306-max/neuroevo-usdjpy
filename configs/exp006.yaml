@@ -1,0 +1,16 @@
+# EXP-006: filtro de spread R2 apagado y con tres límites (PLAN.md §6.6, Fase 5.3).
+experiment: EXP-006
+pair: USDJPY
+timeframe: M30
+session_rules: configs/session_rules.yaml  # R1 y R3 no cambian
+limits: [null, 2.0, 3.0, 4.0]  # veces el spread normal; null = R2 apagada
+workers: 4  # uno por límite; no cambia el resultado
+
+# Redes ya entrenadas: no se reentrena nada.
+validation_source: EXP-001  # sus 5 campeonas, en validación
+exam_source: EXP-002  # sus 20 campeonas, cada una en su año de examen
+train_years: 4
+
+costs:  # por lado, en pips; el spread sale de los datos
+  slippage_pips: 0.2
+  commission_pips: 0.0
