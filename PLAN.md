@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.8 (tamaño de la mutación)
+- **Versión:** 1.9 (prueba de desplazamiento en el tiempo y candidata a primer ciclo de mejora)
 - **Fecha:** 2026-12-22
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -199,6 +199,7 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 ### Fase 5 — Evaluación honesta
 - 5.1 **Walk-forward** sobre desarrollo: entrenar en ventana i, evaluar en ventana i+1.
 - 5.2 **Prueba contra el azar:** distribución de 1 000 redes con pesos aleatorios en validación. La red evolucionada debe superar el percentil 95.
+  - **Diagnóstico adicional (v1.9):** comparar la red con 1 000 copias de sí misma cuyas decisiones se corren en el tiempo. Pregunta si sabe cuándo entrar. No cambia la Puerta 1, porque con 2 años tiene poca potencia. Solo es justa si la red opera con la misma volatilidad que sus copias.
 - 5.3 Comparación con las referencias, experimento de control H1 (§8) y **experimento A/B del filtro de spread R2** (§6.6).
 - ⛔ **Puerta 1** (§8): se decide solo con validación, antes de abrir el test.
 - 5.4 **Abrir el test sellado** (una sola vez) con el modelo elegido y congelado, cuando se pase la Puerta 1 o se agoten sus 3 ciclos. Después de verlo no se modifica ni se reentrena el modelo.
@@ -232,6 +233,8 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 - ≥ 100 operaciones.
 
 Si **no** se pasa: iterar como máximo 3 ciclos (features, fitness, H1 en lugar de M30), usando solo desarrollo y validación. Cada ciclo se registra, porque elegir varias veces sobre la misma validación la vuelve optimista.
+
+**Candidata al ciclo 1 (v1.9):** entrenar solo con datos recientes. Hipótesis: el mercado cambia tanto que los años viejos estorban. Se mide con el walk-forward, con los mismos exámenes (2019–2022) y 2 años de entrenamiento en lugar de 4. Por decidir antes de la Fase 5.4: si el modelo final se reentrena con los datos más recientes antes de llevarlo a TradingView.
 
 **Confirmación en el test (Fase 5.4):** al pasar la puerta o agotar los 3 ciclos, se abre el test una sola vez con el modelo congelado y se miden los mismos criterios. El resultado es positivo solo si los cumple en validación **y** en test. No se itera después de ver el test.
 
@@ -282,6 +285,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 4.2 — Operadores genéticos | ✅ | `ga.py`. Al imitar redes maestras, la evolución acierta 78–83 % y la búsqueda al azar con igual esfuerzo 51–65 %. El cruce dio una mejora pequeña (1 a 3 puntos) en ese problema: vale la pena probarlo como experimento |
 | 2026-12-22 | Fase 4.3 — Entrenamiento | ✅ | `scripts/train.py`, EXP-001 con 5 semillas (2 min cada una). La nota en desarrollo sube de −3.6 % a +0.6 % en promedio; en validación se estanca en −0.4 %: sobreajuste. Candidata (semilla 3): +10.6 % en validación contra +20.0 % de buy & hold |
 | 2026-12-22 | Fase 5.1 — Walk-forward | ✅ | EXP-002: 4 exámenes anuales (2019–2022) × 5 semillas. Nota media +1.9 % al entrenar y −1.1 % en el examen; habilidad positiva solo en 2022. Sin indicios de habilidad con estos parámetros |
+| 2026-12-22 | Fase 5.2 — Prueba contra el azar | ✅ | EXP-003, candidata en validación: percentil 99.6 frente a redes aleatorias (cumple el criterio) y 70.5 frente a sus copias corridas en el tiempo: no se detecta que sepa cuándo entrar |
 
 ---
 
@@ -310,3 +314,5 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | v1.7: κ de 0.5 a 0.2 y λ de 0.5 a 0.1; MaxDD promedio entre ventanas | Con 0.5 y 0.5, una red que casi no opera (F = −0.3 %) superaba a una con Sharpe 1 (−1.7 %), y solo convenía arriesgar con Sharpe > 1.6. Con los nuevos valores el umbral es 0.52 |
 | 2026-12-22 | v1.7: penalización por inactividad proporcional, de hasta 10 % | El plan no fijaba su tamaño. No operar debe ser peor que la red al azar mediana (−7.5 %) |
 | 2026-12-22 | v1.8: mutación con σ de 0.1 a 0.02 | El plan no fijaba los valores. Con 0.1 el hijo cambia el 21 % de las decisiones del padre (explora) y con 0.02 el 5 % (afina). Con σ fijo en 0.3 los pesos crecen 10 veces y el resultado empeora |
+| 2026-12-22 | v1.9: prueba de desplazamiento en el tiempo como diagnóstico de la Fase 5.2 | Las redes aleatorias pierden casi todo en costos: superarlas solo demuestra que la red aprendió a operar menos |
+| 2026-12-22 | v1.9: entrenar con datos recientes queda como candidata al ciclo 1 | En 2021 perdieron redes entrenadas con 2017–2020. Menos datos también facilitan el sobreajuste, así que hay que medirlo |

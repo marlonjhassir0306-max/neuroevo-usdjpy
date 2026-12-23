@@ -72,6 +72,27 @@ def tide_and_skill(
     return tide, result.equity[-1] - 1 - tide
 
 
+def percentile_rank(value: float, rivals: np.ndarray) -> float:
+    """Porcentaje de rivales que quedan por debajo de `value`. Un empate vale medio."""
+    return float(100 * ((rivals < value).mean() + (rivals == value).mean() / 2))
+
+
+def shifted_decisions(position: np.ndarray, shifts: np.ndarray) -> np.ndarray:
+    """Decisiones de copias de un agente corridas en el tiempo, (velas, copias).
+
+    `position` es la posición que mantuvo en cada vela. Cada copia hace lo mismo
+    `shift` velas después, y lo que sale por el final entra por el principio. Se
+    conserva cómo opera, pero no en qué momento del mercado.
+
+    Cuidado: si el agente solo entra en momentos muy volátiles, sus copias caen en
+    momentos más tranquilos y tienen menos ruido, así que el percentil exagera.
+    """
+    # La posición de una vela se decidió al cierre de la anterior.
+    decisions = np.roll(position, -1)
+    rows = (np.arange(len(position))[:, None] - np.asarray(shifts)) % len(position)
+    return decisions[rows]
+
+
 def json_number(value: float) -> float | None:
     """Número listo para JSON, que no admite NaN ni infinito."""
     return round(float(value), 6) if math.isfinite(value) else None

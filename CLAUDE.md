@@ -63,7 +63,7 @@ neuroevo-usdjpy/
 │   ├── evaluate.py       # métricas, marea y habilidad
 │   ├── export_pine.py    # genera pine/neuroevo_usdjpy.pine
 │   └── live/             # Ruta B (Fase 8)
-├── scripts/              # download_data.py, train.py, walkforward.py
+├── scripts/              # download_data.py, train.py, walkforward.py, random_test.py …
 ├── notebooks/            # exploración (no lógica de producción)
 ├── pine/                 # scripts generados
 ├── experiments/          # EXP-001/, EXP-002/ … + reportes
@@ -81,6 +81,7 @@ python scripts/build_dataset.py --pair USDJPY
 python scripts/run_baselines.py --config configs/baselines.yaml
 python scripts/train.py --config configs/exp001.yaml
 python scripts/walkforward.py --config configs/exp002.yaml
+python scripts/random_test.py --config configs/exp003.yaml
 ```
 
 ## Formato de cada experimento

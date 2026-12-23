@@ -6,7 +6,8 @@ import pytest
 
 from neuroevo.backtest import fixed_decisions, run_backtest
 from neuroevo.evaluate import (
-    daily_returns, market_return, max_drawdown, sharpe, summarize, tide_and_skill, trading_day,
+    daily_returns, market_return, max_drawdown, percentile_rank, sharpe, shifted_decisions,
+    summarize, tide_and_skill, trading_day,
 )
 
 
@@ -106,3 +107,55 @@ def test_tide_and_skill_by_hand() -> None:
     assert tide == pytest.approx([0.10, 0.05, 0.0])
     assert skill == pytest.approx([0.0, 0.05, 0.0], abs=1e-4)  # salvo los costos
     assert tide + skill == pytest.approx(result.equity[-1] - 1)
+
+
+# --- Prueba contra el azar ---
+
+def test_percentile_by_hand() -> None:
+    rivals = np.array([1.0, 2.0, 3.0, 4.0])
+    assert percentile_rank(3.5, rivals) == 75
+    assert percentile_rank(3.0, rivals) == 62.5  # dos por debajo y un empate
+    assert (percentile_rank(0.0, rivals), percentile_rank(9.0, rivals)) == (0, 100)
+
+
+def test_shift_moves_decisions_and_wraps_around() -> None:
+    position = np.array([0, 1, 1, 0, -1])
+    copies = shifted_decisions(position, np.array([0, 2]))
+    assert copies[:, 0].tolist() == [1, 1, 0, -1, 0]  # decidido una vela antes
+    assert copies[:, 1].tolist() == [-1, 0, 1, 1, 0]
+    for side in (-1, 0, 1):
+        assert ((copies == side).sum(axis=0) == (position == side).sum()).all()
+
+
+def shift_test(targets: np.ndarray, mids: np.ndarray) -> float:
+    """Percentil de unas decisiones frente a 200 copias corridas en el tiempo."""
+    candles = make_candles(mids, spread=0.003)
+    own = run_backtest(candles, fixed_decisions(targets))
+    shifts = np.random.default_rng(1).integers(48, len(mids) - 48, 200)
+    copies = run_backtest(
+        candles, fixed_decisions(shifted_decisions(own.position[:, 0], shifts)), 200)
+    return percentile_rank(own.equity[-1, 0], copies.equity[-1])
+
+
+def test_zero_shift_reproduces_the_agent() -> None:
+    mids = 150 + np.cumsum(np.random.default_rng(0).normal(0, 0.05, 500))
+    targets = np.random.default_rng(2).integers(-1, 2, 500)
+    candles = make_candles(mids, spread=0.003)
+    own = run_backtest(candles, fixed_decisions(targets))
+    copy = run_backtest(
+        candles, fixed_decisions(shifted_decisions(own.position[:, 0], np.array([0]))))
+    assert (copy.equity == own.equity).all()
+
+
+def test_shift_test_detects_skill_only_when_it_exists() -> None:
+    count, percentiles = 1000, []
+    for seed in range(20):
+        rng = np.random.default_rng(seed)
+        mids = 150 + np.cumsum(rng.normal(0, 0.05, count))
+        percentiles.append(shift_test(rng.integers(-1, 2, count), mids))
+    # Al azar, el percentil puede caer en cualquier parte: en promedio, cerca de 50.
+    assert np.mean(percentiles) == pytest.approx(50, abs=20)
+    assert np.mean(np.array(percentiles) > 95) <= 0.2
+    # Quien conoce el movimiento de la próxima vela debe quedar arriba.
+    move = np.append(mids[2:] - mids[1:-1], [0, 0])
+    assert shift_test(np.sign(move).astype(int), mids) > 99

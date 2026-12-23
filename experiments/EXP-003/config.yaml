@@ -1,0 +1,20 @@
+# EXP-003: prueba contra el azar en validación (PLAN.md §7, Fase 5.2).
+experiment: EXP-003
+source: EXP-001  # de dónde salen las campeonas y la candidata
+pair: USDJPY
+timeframe: M30
+session_rules: configs/session_rules.yaml
+seed: 42
+workers: 4  # no cambia el resultado
+
+costs:  # por lado, en pips; el spread sale de los datos
+  slippage_pips: 0.2
+  commission_pips: 0.0
+
+random_networks:  # prueba A: redes sin evolucionar
+  count: 1000
+  initial_sigma: 0.3
+
+time_shifts:  # prueba B: la misma red, con sus decisiones corridas en el tiempo
+  count: 1000
+  min_candles: 48  # al menos un día
