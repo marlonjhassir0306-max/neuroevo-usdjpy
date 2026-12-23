@@ -5,7 +5,9 @@ import pandas as pd
 import pytest
 
 from neuroevo.backtest import fixed_decisions, run_backtest
-from neuroevo.evaluate import daily_returns, max_drawdown, sharpe, summarize, trading_day
+from neuroevo.evaluate import (
+    daily_returns, market_return, max_drawdown, sharpe, summarize, tide_and_skill, trading_day,
+)
 
 
 def make_candles(mids, freq: str = "30min", spread: float = 0.0) -> pd.DataFrame:
@@ -89,3 +91,18 @@ def test_ruined_agent_is_marked_and_keeps_its_loss() -> None:
         np.array([[-1, 1], [0, 0], [0, 0], [0, 0]])), n_agents=2), candles.index)
     assert table["ruined"].tolist() == [True, False]
     assert table["net_return"].iloc[0] == pytest.approx(-1.5, abs=0.001)
+
+
+# --- Marea y habilidad ---
+
+def test_tide_and_skill_by_hand() -> None:
+    # El mercado sube 10 %. El primero está largo las 4 velas en que se puede; el
+    # segundo, 2 de 4, y justo mientras sube; el tercero no opera.
+    candles = make_candles([100.0, 100.0, 100.0, 110.0, 110.0])
+    targets = np.array([[1, 1, 0], [1, 1, 0], [1, 0, 0], [1, 0, 0], [0, 0, 0]])
+    result = run_backtest(candles, fixed_decisions(targets), n_agents=3)
+    tide, skill = tide_and_skill(result, candles)
+    assert market_return(candles) == pytest.approx(0.10)
+    assert tide == pytest.approx([0.10, 0.05, 0.0])
+    assert skill == pytest.approx([0.0, 0.05, 0.0], abs=1e-4)  # salvo los costos
+    assert tide + skill == pytest.approx(result.equity[-1] - 1)

@@ -59,7 +59,8 @@ neuroevo-usdjpy/
 │   ├── network.py        # MLP NumPy, forward individual y por población
 │   ├── fitness.py
 │   ├── ga.py             # selección, elitismo, mutación, cruce
-│   ├── evaluate.py       # walk-forward, redes aleatorias, métricas
+│   ├── training.py       # entrenar una semilla, particiones del walk-forward
+│   ├── evaluate.py       # métricas, marea y habilidad
 │   ├── export_pine.py    # genera pine/neuroevo_usdjpy.pine
 │   └── live/             # Ruta B (Fase 8)
 ├── scripts/              # download_data.py, train.py, walkforward.py
@@ -79,6 +80,7 @@ python scripts/download_data.py --pair USDJPY --tf M15 --from 2015-01-01 --to 20
 python scripts/build_dataset.py --pair USDJPY
 python scripts/run_baselines.py --config configs/baselines.yaml
 python scripts/train.py --config configs/exp001.yaml
+python scripts/walkforward.py --config configs/exp002.yaml
 ```
 
 ## Formato de cada experimento

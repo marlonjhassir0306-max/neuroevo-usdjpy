@@ -19,71 +19,19 @@ import pandas as pd
 import yaml
 
 from neuroevo.backtest import Costs, run_backtest
-from neuroevo.data import AGGREGATED_MINUTES, load_candles
 from neuroevo.evaluate import json_number, summarize
-from neuroevo.features import WARMUP, price_features
-from neuroevo.fitness import (
-    FitnessConfig, Market, ParallelFitness, consecutive_windows, sample_windows,
-)
-from neuroevo.ga import GAConfig, elite_indices, evolve
-from neuroevo.network import network_policy, random_population
-from neuroevo.rules import execution_mask, load_rules
+from neuroevo.features import WARMUP
+from neuroevo.fitness import FitnessConfig, Market, ParallelFitness, consecutive_windows
+from neuroevo.ga import GAConfig
+from neuroevo.network import network_policy
+from neuroevo.rules import load_rules
+from neuroevo.training import load_market, train_seed
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 PROCESSED = ROOT / "data" / "processed"
-
-
-def load_markets(config: dict) -> tuple[Market, Market]:
-    """Desarrollo y validación. Validación usa el final de desarrollo como historia."""
-    pair, timeframe = config["pair"], config["timeframe"]
-    minutes = AGGREGATED_MINUTES[timeframe]
-    rules = load_rules(ROOT / config["session_rules"])
-    dev, val = (load_candles(PROCESSED, pair, timeframe, p) for p in ("dev", "val"))
-    dev_m15, val_m15 = (load_candles(PROCESSED, pair, "M15", p) for p in ("dev", "val"))
-    return (
-        Market(dev, price_features(dev, minutes), execution_mask(dev, minutes, rules, dev_m15)),
-        Market(val, price_features(val, minutes, history=dev),
-               execution_mask(val, minutes, rules, pd.concat([dev_m15, val_m15]))),
-    )
-
-
-def train_seed(
-    seed: int, dev: Market, score_dev: ParallelFitness, ga: GAConfig, sigma: float, every: int
-) -> tuple[np.ndarray, list[dict], dict[int, np.ndarray]]:
-    """Un entrenamiento: población final, historial y fotos de la élite."""
-    # Tres fuentes de azar separadas: cambiar un operador no cambia las ventanas.
-    start_rng, window_rng, ga_rng = (
-        np.random.default_rng(s) for s in np.random.SeedSequence(seed).spawn(3))
-    history: list[dict] = []
-    snapshots: dict[int, np.ndarray] = {}
-    trades_per_network = np.empty(0)
-
-    def evaluate(genomes: np.ndarray, generation: int) -> np.ndarray:
-        nonlocal trades_per_network
-        windows = sample_windows(dev.candles.index, score_dev.config, window_rng, WARMUP)
-        result = score_dev(genomes, windows)
-        trades_per_network = result.trades.mean(axis=0)
-        return result.score
-
-    def observe(generation: int, genomes: np.ndarray, score: np.ndarray) -> None:
-        elite = elite_indices(score, ga.elites)
-        history.append({
-            "seed": seed, "generation": generation,
-            "median_score": np.median(score), "elite_score": score[elite].mean(),
-            "median_trades": np.median(trades_per_network),
-            "elite_trades": trades_per_network[elite].mean(),
-        })
-        if generation % every == 0 or generation == ga.generations - 1:
-            snapshots[generation] = genomes[elite]
-        if generation % 50 == 0:
-            print(f"  gen {generation}: mediana {np.median(score):+.4f}, "
-                  f"élite {score[elite].mean():+.4f}", flush=True)
-
-    genomes = random_population(ga.population, start_rng, sigma)
-    return evolve(genomes, evaluate, ga, ga_rng, observe), history, snapshots
 
 
 def full_period(genomes: np.ndarray, market: Market, first: int, costs: Costs) -> list[dict]:
@@ -147,7 +95,9 @@ def main() -> None:
     ga, fitness = GAConfig(**config["ga"]), FitnessConfig(**config["fitness"])
     costs, workers = Costs(**config["costs"]), config["workers"]
 
-    dev, val = load_markets(config)
+    rules = load_rules(ROOT / config["session_rules"])
+    dev, val = (load_market(PROCESSED, config["pair"], config["timeframe"], partition, rules)
+                for partition in ("dev", "val"))
     dev_windows = consecutive_windows(dev.candles.index, fitness, WARMUP)
     val_windows = consecutive_windows(val.candles.index, fitness)
     history, curve, champions, runs = [], [], [], []
@@ -157,7 +107,7 @@ def main() -> None:
             started = time.perf_counter()
             print(f"Semilla {seed}", flush=True)
             final, records, snapshots = train_seed(
-                seed, dev, score_dev, ga, config["network"]["initial_sigma"],
+                seed, dev, score_dev, ga, config["network"]["initial_sigma"], WARMUP,
                 config["snapshot_every"])
             history += records
 

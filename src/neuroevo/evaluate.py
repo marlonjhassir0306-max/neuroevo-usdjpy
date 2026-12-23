@@ -7,6 +7,7 @@ import pandas as pd
 
 from neuroevo.backtest import BacktestResult
 from neuroevo.data import NEW_YORK
+from neuroevo.stats import mid_price
 
 TRADING_DAYS = 252  # días de mercado por año, la convención para anualizar
 
@@ -50,6 +51,25 @@ def _ratio(top: np.ndarray, bottom: np.ndarray) -> np.ndarray:
     """División que da inf si solo falta el denominador y NaN si faltan los dos."""
     with np.errstate(divide="ignore", invalid="ignore"):
         return top / bottom
+
+
+def market_return(candles: pd.DataFrame) -> float:
+    """Lo que subió el mercado, desde la primera apertura en que se pudo operar."""
+    start = mid_price(candles, "open").iloc[1]
+    return float(mid_price(candles, "close").iloc[-1] / start - 1)
+
+
+def tide_and_skill(
+    result: BacktestResult, candles: pd.DataFrame
+) -> tuple[np.ndarray, np.ndarray]:
+    """Separa el retorno neto de cada agente en marea y habilidad.
+
+    Marea: lo que daría mantener siempre su posición media (largo − corto).
+    Habilidad: el resto, es decir, elegir cuándo entrar y salir, menos los costos.
+    """
+    # La vela 0 no cuenta: aún no se puede tener posición.
+    tide = result.position[1:].mean(axis=0) * market_return(candles)
+    return tide, result.equity[-1] - 1 - tide
 
 
 def json_number(value: float) -> float | None:

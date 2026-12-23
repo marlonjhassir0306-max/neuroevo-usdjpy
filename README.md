@@ -12,7 +12,7 @@ Neuroevolución (algoritmo genético, sin backpropagation) de una red neuronal p
 - **Fase 2 (backtester y referencias), terminada:** ver los [resultados de las referencias](experiments/EXP-000/notes.md).
 - **Fase 3 (entradas y red), terminada.**
 - **Fase 4 (algoritmo genético), terminada:** ver el [primer entrenamiento](experiments/EXP-001/notes.md), que muestra sobreajuste.
-- **Sigue la Fase 5:** evaluación honesta.
+- **Fase 5 (evaluación honesta), en curso:** el [walk-forward](experiments/EXP-002/notes.md) no muestra indicios de habilidad.
 
 El plan completo y el registro de progreso están en [PLAN.md](PLAN.md).
 
