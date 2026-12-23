@@ -1,0 +1,521 @@
+{
+  "decision_case": "fee_0.01",
+  "M30": {
+    "candidate_seed": 3,
+    "champions": {
+      "1": {
+        "no_swap": {
+          "net_return": -0.026929,
+          "sharpe": -0.594517,
+          "sharpe_error": 0.695719,
+          "max_drawdown": 0.058212,
+          "trades": 414.0
+        },
+        "fee_0.01": {
+          "net_return": -0.026929,
+          "sharpe": -0.594517,
+          "sharpe_error": 0.695719,
+          "max_drawdown": 0.058212,
+          "trades": 414.0
+        },
+        "fee_0.005": {
+          "net_return": -0.026929,
+          "sharpe": -0.594517,
+          "sharpe_error": 0.695719,
+          "max_drawdown": 0.058212,
+          "trades": 414.0
+        },
+        "fee_0.02": {
+          "net_return": -0.026929,
+          "sharpe": -0.594517,
+          "sharpe_error": 0.695719,
+          "max_drawdown": 0.058212,
+          "trades": 414.0
+        }
+      },
+      "2": {
+        "no_swap": {
+          "net_return": 0.013324,
+          "sharpe": 0.257268,
+          "sharpe_error": 0.69552,
+          "max_drawdown": 0.046867,
+          "trades": 608.0
+        },
+        "fee_0.01": {
+          "net_return": 0.015585,
+          "sharpe": 0.300585,
+          "sharpe_error": 0.695537,
+          "max_drawdown": 0.045449,
+          "trades": 608.0
+        },
+        "fee_0.005": {
+          "net_return": 0.015996,
+          "sharpe": 0.308497,
+          "sharpe_error": 0.69554,
+          "max_drawdown": 0.045148,
+          "trades": 608.0
+        },
+        "fee_0.02": {
+          "net_return": 0.014763,
+          "sharpe": 0.284752,
+          "sharpe_error": 0.695531,
+          "max_drawdown": 0.046052,
+          "trades": 608.0
+        }
+      },
+      "3": {
+        "no_swap": {
+          "net_return": 0.106192,
+          "sharpe": 0.529712,
+          "sharpe_error": 0.695668,
+          "max_drawdown": 0.077853,
+          "trades": 875.0
+        },
+        "fee_0.01": {
+          "net_return": 0.150714,
+          "sharpe": 0.753283,
+          "sharpe_error": 0.695866,
+          "max_drawdown": 0.077149,
+          "trades": 875.0
+        },
+        "fee_0.005": {
+          "net_return": 0.159153,
+          "sharpe": 0.795549,
+          "sharpe_error": 0.695911,
+          "max_drawdown": 0.076971,
+          "trades": 875.0
+        },
+        "fee_0.02": {
+          "net_return": 0.133838,
+          "sharpe": 0.66877,
+          "sharpe_error": 0.695783,
+          "max_drawdown": 0.077505,
+          "trades": 875.0
+        }
+      },
+      "4": {
+        "no_swap": {
+          "net_return": 0.011442,
+          "sharpe": 0.230067,
+          "sharpe_error": 0.695511,
+          "max_drawdown": 0.031216,
+          "trades": 378.0
+        },
+        "fee_0.01": {
+          "net_return": 0.009893,
+          "sharpe": 0.198381,
+          "sharpe_error": 0.695502,
+          "max_drawdown": 0.032766,
+          "trades": 378.0
+        },
+        "fee_0.005": {
+          "net_return": 0.010016,
+          "sharpe": 0.200901,
+          "sharpe_error": 0.695503,
+          "max_drawdown": 0.032642,
+          "trades": 378.0
+        },
+        "fee_0.02": {
+          "net_return": 0.009646,
+          "sharpe": 0.193341,
+          "sharpe_error": 0.695501,
+          "max_drawdown": 0.033012,
+          "trades": 378.0
+        }
+      },
+      "5": {
+        "no_swap": {
+          "net_return": -0.018301,
+          "sharpe": -0.475005,
+          "sharpe_error": 0.69563,
+          "max_drawdown": 0.041184,
+          "trades": 409.0
+        },
+        "fee_0.01": {
+          "net_return": -0.0176,
+          "sharpe": -0.456894,
+          "sharpe_error": 0.695619,
+          "max_drawdown": 0.041184,
+          "trades": 409.0
+        },
+        "fee_0.005": {
+          "net_return": -0.017518,
+          "sharpe": -0.45476,
+          "sharpe_error": 0.695617,
+          "max_drawdown": 0.041184,
+          "trades": 409.0
+        },
+        "fee_0.02": {
+          "net_return": -0.017764,
+          "sharpe": -0.461156,
+          "sharpe_error": 0.695622,
+          "max_drawdown": 0.041184,
+          "trades": 409.0
+        }
+      }
+    },
+    "buy_and_hold": {
+      "no_swap": {
+        "net_return": 0.200467,
+        "sharpe": 0.876748,
+        "sharpe_error": 0.696005,
+        "max_drawdown": 0.169658,
+        "trades": 1.0
+      },
+      "fee_0.01": {
+        "net_return": 0.281218,
+        "sharpe": 1.231128,
+        "sharpe_error": 0.69652,
+        "max_drawdown": 0.161101,
+        "trades": 1.0
+      },
+      "fee_0.005": {
+        "net_return": 0.291204,
+        "sharpe": 1.27498,
+        "sharpe_error": 0.696595,
+        "max_drawdown": 0.160073,
+        "trades": 1.0
+      },
+      "fee_0.02": {
+        "net_return": 0.261245,
+        "sharpe": 1.143444,
+        "sharpe_error": 0.696376,
+        "max_drawdown": 0.163155,
+        "trades": 1.0
+      }
+    },
+    "ema_cross": {
+      "no_swap": {
+        "net_return": 0.034173,
+        "sharpe": 0.16442,
+        "sharpe_error": 0.695493,
+        "max_drawdown": 0.144085,
+        "trades": 545.0
+      },
+      "fee_0.01": {
+        "net_return": 0.03733,
+        "sharpe": 0.179503,
+        "sharpe_error": 0.695497,
+        "max_drawdown": 0.148115,
+        "trades": 545.0
+      },
+      "fee_0.005": {
+        "net_return": 0.045878,
+        "sharpe": 0.220593,
+        "sharpe_error": 0.695508,
+        "max_drawdown": 0.146307,
+        "trades": 545.0
+      },
+      "fee_0.02": {
+        "net_return": 0.020234,
+        "sharpe": 0.097306,
+        "sharpe_error": 0.695481,
+        "max_drawdown": 0.151731,
+        "trades": 545.0
+      }
+    },
+    "random_p95": {
+      "fee_0.005": -0.155237,
+      "fee_0.01": -0.159229,
+      "fee_0.02": -0.166494,
+      "no_swap": -0.173566
+    },
+    "gate": {
+      "no_swap": {
+        "net_return_positive": true,
+        "sharpe": true,
+        "beats_buy_and_hold": false,
+        "beats_ema_cross": true,
+        "beats_random_p95": true,
+        "enough_trades": true,
+        "passes": false
+      },
+      "fee_0.01": {
+        "net_return_positive": true,
+        "sharpe": true,
+        "beats_buy_and_hold": false,
+        "beats_ema_cross": true,
+        "beats_random_p95": true,
+        "enough_trades": true,
+        "passes": false
+      },
+      "fee_0.005": {
+        "net_return_positive": true,
+        "sharpe": true,
+        "beats_buy_and_hold": false,
+        "beats_ema_cross": true,
+        "beats_random_p95": true,
+        "enough_trades": true,
+        "passes": false
+      },
+      "fee_0.02": {
+        "net_return_positive": true,
+        "sharpe": true,
+        "beats_buy_and_hold": false,
+        "beats_ema_cross": true,
+        "beats_random_p95": true,
+        "enough_trades": true,
+        "passes": false
+      }
+    }
+  },
+  "H1": {
+    "candidate_seed": 1,
+    "champions": {
+      "1": {
+        "no_swap": {
+          "net_return": 0.203248,
+          "sharpe": 1.017356,
+          "sharpe_error": 0.696189,
+          "max_drawdown": 0.074805,
+          "trades": 925.0
+        },
+        "fee_0.01": {
+          "net_return": 0.233649,
+          "sharpe": 1.17152,
+          "sharpe_error": 0.696421,
+          "max_drawdown": 0.072727,
+          "trades": 925.0
+        },
+        "fee_0.005": {
+          "net_return": 0.241622,
+          "sharpe": 1.211537,
+          "sharpe_error": 0.696487,
+          "max_drawdown": 0.071713,
+          "trades": 925.0
+        },
+        "fee_0.02": {
+          "net_return": 0.217704,
+          "sharpe": 1.091478,
+          "sharpe_error": 0.696296,
+          "max_drawdown": 0.074754,
+          "trades": 925.0
+        }
+      },
+      "2": {
+        "no_swap": {
+          "net_return": 0.035336,
+          "sharpe": 0.466419,
+          "sharpe_error": 0.695625,
+          "max_drawdown": 0.056153,
+          "trades": 688.0
+        },
+        "fee_0.01": {
+          "net_return": 0.035032,
+          "sharpe": 0.46269,
+          "sharpe_error": 0.695623,
+          "max_drawdown": 0.056321,
+          "trades": 688.0
+        },
+        "fee_0.005": {
+          "net_return": 0.035265,
+          "sharpe": 0.465764,
+          "sharpe_error": 0.695624,
+          "max_drawdown": 0.056307,
+          "trades": 688.0
+        },
+        "fee_0.02": {
+          "net_return": 0.034566,
+          "sharpe": 0.456539,
+          "sharpe_error": 0.695619,
+          "max_drawdown": 0.056348,
+          "trades": 688.0
+        }
+      },
+      "3": {
+        "no_swap": {
+          "net_return": -0.023177,
+          "sharpe": -0.454835,
+          "sharpe_error": 0.695618,
+          "max_drawdown": 0.031558,
+          "trades": 276.0
+        },
+        "fee_0.01": {
+          "net_return": -0.027401,
+          "sharpe": -0.537732,
+          "sharpe_error": 0.695674,
+          "max_drawdown": 0.033726,
+          "trades": 276.0
+        },
+        "fee_0.005": {
+          "net_return": -0.027058,
+          "sharpe": -0.531049,
+          "sharpe_error": 0.695669,
+          "max_drawdown": 0.033548,
+          "trades": 276.0
+        },
+        "fee_0.02": {
+          "net_return": -0.028085,
+          "sharpe": -0.55108,
+          "sharpe_error": 0.695684,
+          "max_drawdown": 0.034082,
+          "trades": 276.0
+        }
+      },
+      "4": {
+        "no_swap": {
+          "net_return": -0.00196,
+          "sharpe": -0.034205,
+          "sharpe_error": 0.695476,
+          "max_drawdown": 0.033399,
+          "trades": 442.0
+        },
+        "fee_0.01": {
+          "net_return": -0.001261,
+          "sharpe": -0.022008,
+          "sharpe_error": 0.695475,
+          "max_drawdown": 0.032815,
+          "trades": 442.0
+        },
+        "fee_0.005": {
+          "net_return": -0.001179,
+          "sharpe": -0.020573,
+          "sharpe_error": 0.695475,
+          "max_drawdown": 0.032815,
+          "trades": 442.0
+        },
+        "fee_0.02": {
+          "net_return": -0.001425,
+          "sharpe": -0.024876,
+          "sharpe_error": 0.695475,
+          "max_drawdown": 0.032864,
+          "trades": 442.0
+        }
+      },
+      "5": {
+        "no_swap": {
+          "net_return": 0.009664,
+          "sharpe": 0.121395,
+          "sharpe_error": 0.695485,
+          "max_drawdown": 0.027868,
+          "trades": 810.0
+        },
+        "fee_0.01": {
+          "net_return": 0.012372,
+          "sharpe": 0.155684,
+          "sharpe_error": 0.695492,
+          "max_drawdown": 0.027537,
+          "trades": 810.0
+        },
+        "fee_0.005": {
+          "net_return": 0.013262,
+          "sharpe": 0.166905,
+          "sharpe_error": 0.695494,
+          "max_drawdown": 0.027249,
+          "trades": 810.0
+        },
+        "fee_0.02": {
+          "net_return": 0.010591,
+          "sharpe": 0.133246,
+          "sharpe_error": 0.695487,
+          "max_drawdown": 0.028112,
+          "trades": 810.0
+        }
+      }
+    },
+    "buy_and_hold": {
+      "no_swap": {
+        "net_return": 0.200293,
+        "sharpe": 0.876098,
+        "sharpe_error": 0.696004,
+        "max_drawdown": 0.168648,
+        "trades": 1.0
+      },
+      "fee_0.01": {
+        "net_return": 0.281044,
+        "sharpe": 1.230522,
+        "sharpe_error": 0.696519,
+        "max_drawdown": 0.160091,
+        "trades": 1.0
+      },
+      "fee_0.005": {
+        "net_return": 0.29103,
+        "sharpe": 1.27438,
+        "sharpe_error": 0.696594,
+        "max_drawdown": 0.159064,
+        "trades": 1.0
+      },
+      "fee_0.02": {
+        "net_return": 0.261071,
+        "sharpe": 1.142827,
+        "sharpe_error": 0.696375,
+        "max_drawdown": 0.162146,
+        "trades": 1.0
+      }
+    },
+    "ema_cross": {
+      "no_swap": {
+        "net_return": 0.040637,
+        "sharpe": 0.198626,
+        "sharpe_error": 0.695502,
+        "max_drawdown": 0.129689,
+        "trades": 322.0
+      },
+      "fee_0.01": {
+        "net_return": 0.047089,
+        "sharpe": 0.229818,
+        "sharpe_error": 0.695511,
+        "max_drawdown": 0.130371,
+        "trades": 322.0
+      },
+      "fee_0.005": {
+        "net_return": 0.055637,
+        "sharpe": 0.271536,
+        "sharpe_error": 0.695526,
+        "max_drawdown": 0.129453,
+        "trades": 322.0
+      },
+      "fee_0.02": {
+        "net_return": 0.029993,
+        "sharpe": 0.14638,
+        "sharpe_error": 0.69549,
+        "max_drawdown": 0.132206,
+        "trades": 322.0
+      }
+    },
+    "random_p95": {
+      "fee_0.005": 0.016911,
+      "fee_0.01": 0.011074,
+      "fee_0.02": 0.001333,
+      "no_swap": -0.003826
+    },
+    "gate": {
+      "no_swap": {
+        "net_return_positive": true,
+        "sharpe": true,
+        "beats_buy_and_hold": true,
+        "beats_ema_cross": true,
+        "beats_random_p95": true,
+        "enough_trades": true,
+        "passes": true
+      },
+      "fee_0.01": {
+        "net_return_positive": true,
+        "sharpe": true,
+        "beats_buy_and_hold": false,
+        "beats_ema_cross": true,
+        "beats_random_p95": true,
+        "enough_trades": true,
+        "passes": false
+      },
+      "fee_0.005": {
+        "net_return_positive": true,
+        "sharpe": true,
+        "beats_buy_and_hold": false,
+        "beats_ema_cross": true,
+        "beats_random_p95": true,
+        "enough_trades": true,
+        "passes": false
+      },
+      "fee_0.02": {
+        "net_return_positive": true,
+        "sharpe": true,
+        "beats_buy_and_hold": false,
+        "beats_ema_cross": true,
+        "beats_random_p95": true,
+        "enough_trades": true,
+        "passes": false
+      }
+    }
+  }
+}

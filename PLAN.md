@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.10 (H1 cuenta como ciclo 1, swap antes de la Puerta 1, límite de R2)
+- **Versión:** 1.11 (modelo de swap y resultado de la Puerta 1 tras el ciclo 1)
 - **Fecha:** 2026-12-22
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -146,7 +146,7 @@ F = media_k(R_neto_k) − κ · desv_k(R_neto_k) − λ · media_k(MaxDD_k) − 
 - Spread: real (ASK − BID) de los datos.
 - Deslizamiento: 0.2 pips por lado (configurable).
 - Comisión: 0 (bróker con spread), configurable.
-- Swap nocturno: **Fase 5, refinamiento** (en USD/JPY el carry es grande y distinto para largos y cortos).
+- Swap nocturno (v1.11): a las 17:00 NY, quien esté largo recibe (tasa de EE. UU. − tasa de Japón − 1 %) / 365 del capital por noche, y quien esté corto recibe (−diferencia − 1 %) / 365. El miércoles cuenta 3 noches. Tasas de FRED; el 1 % es la comisión anual del bróker. No es una entrada de la red.
 
 ### 6.6 Reglas de horario y spread (v1.5)
 
@@ -237,7 +237,7 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 Si **no** se pasa: iterar como máximo 3 ciclos (features, fitness, H1 en lugar de M30), usando solo desarrollo y validación. Cada ciclo se registra, porque elegir varias veces sobre la misma validación la vuelve optimista.
 
 **Ciclos usados (v1.10): 1 de 3.**
-- **Ciclo 1:** H1 en lugar de M30 (EXP-004, 005 y 007). Su candidata supera a buy & hold por 0.3 puntos sin contar el swap, pero el walk-forward falla. Antes de decidir la Puerta 1 se agrega el swap (§6.5) y se vuelve a comparar. El test sigue sellado.
+- **Ciclo 1:** H1 en lugar de M30 (EXP-004, 005 y 007). Su candidata supera a buy & hold por 0.3 puntos sin contar el swap, pero el walk-forward falla. Con swap (EXP-008), buy & hold gana 28.1 % y la candidata 23.4 %: **no pasa la Puerta 1**. El test sigue sellado.
 - **Ciclo 2 (siguiente):** entrenar solo con datos recientes. Hipótesis: el mercado cambia tanto que los años viejos estorban. Se mide con el walk-forward, con los mismos exámenes (2019–2022) y 2 años de entrenamiento en lugar de 4. Por decidir antes de la Fase 5.4: si el modelo final se reentrena con los datos más recientes antes de llevarlo a TradingView.
 
 **Confirmación en el test (Fase 5.4):** al pasar la puerta o agotar los 3 ciclos, se abre el test una sola vez con el modelo congelado y se miden los mismos criterios. El resultado es positivo solo si los cumple en validación **y** en test. No se itera después de ver el test.
@@ -291,6 +291,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 5.1 — Walk-forward | ✅ | EXP-002: 4 exámenes anuales (2019–2022) × 5 semillas. Nota media +1.9 % al entrenar y −1.1 % en el examen; habilidad positiva solo en 2022. Sin indicios de habilidad con estos parámetros |
 | 2026-12-22 | Fase 5.2 — Prueba contra el azar | ✅ | EXP-003, candidata en validación: percentil 99.6 frente a redes aleatorias (cumple el criterio) y 70.5 frente a sus copias corridas en el tiempo: no se detecta que sepa cuándo entrar |
 | 2026-12-23 | Fase 5.3 — Control H1 y filtro R2 | ✅ | EXP-004 a 007. Walk-forward en H1 igual de malo que en M30 (nota −1.2 %, 0 de 4 años con habilidad). La candidata de H1 iguala a buy & hold en validación (+20.3 % contra +20.0 %, sin swap). R2 casi no influye. Puerta 1: M30 no pasa; H1 queda pendiente del swap |
+| 2026-12-23 | Fase 5.3 — Swap y Puerta 1 | ✅ | EXP-008. Ninguna candidata pasa: H1 +23.4 % y M30 +15.1 % contra +28.1 % de buy & hold. Sigue el ciclo 2 |
 
 ---
 
@@ -324,3 +325,5 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-23 | v1.10: H1 cuenta como el ciclo 1 de mejora | Dio una segunda candidata medida en la misma validación: no contarla escondería esa segunda oportunidad |
 | 2026-12-23 | v1.10: agregar el swap antes de decidir la Puerta 1 para H1 | La diferencia con buy & hold es de 0.3 puntos. En 2023–2024 los largos cobraban intereses, y buy & hold estuvo largo todo el tiempo |
 | 2026-12-23 | v1.10: R2 se queda, con k = 4 desde el ciclo 2 | R2 con k = 3 no mejora el retorno (−0.12 ± 0.20 puntos). k = 4 supera a k = 3 por 0.31 ± 0.13 contando por periodo: evidencia débil, pero cancela menos entradas y conserva la protección ante spreads extremos |
+| 2026-12-23 | v1.11: swap con tasas oficiales y comisión de 1 % anual por lado | No hay historial de swaps reales de 2023–2024. El 1 % es lo que publica OANDA para la mayoría de pares. Con 0.5 % o 2 % la decisión no cambia |
+| 2026-12-23 | Puerta 1 tras el ciclo 1: no se pasa | Ambas candidatas cumplen todos los criterios menos superar a buy & hold |

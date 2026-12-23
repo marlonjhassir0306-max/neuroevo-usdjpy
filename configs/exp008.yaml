@@ -1,0 +1,20 @@
+# EXP-008: validación con swap nocturno y decisión de la Puerta 1 (PLAN.md §6.5 y §8).
+experiment: EXP-008
+pair: USDJPY
+session_rules: configs/session_rules.yaml
+sources: {M30: EXP-001, H1: EXP-004}  # campeonas de cada temporalidad
+seed: 42  # la misma de EXP-003 y EXP-007: mismas redes al azar
+random_networks: {count: 1000, initial_sigma: 0.3}
+workers: 4  # no cambia el resultado
+
+swap:
+  broker_fee: 0.01  # anual, por lado: con esta se decide
+  other_fees: [0.005, 0.02]  # solo para ver cuánto importa
+
+costs:  # por lado, en pips; el spread sale de los datos
+  slippage_pips: 0.2
+  commission_pips: 0.0
+
+gate:  # Puerta 1
+  min_sharpe: 0.5
+  min_trades: 100

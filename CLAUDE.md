@@ -55,6 +55,7 @@ neuroevo-usdjpy/
 │   ├── rules.py          # reglas de horario y spread R1–R3
 │   ├── features.py       # entradas de la red (portables a Pine)
 │   ├── backtest.py       # simulador con costos, ejecución t+1
+│   ├── swap.py           # intereses nocturnos, se suman después de simular
 │   ├── baselines.py      # buy & hold, cruce EMA, aleatorio
 │   ├── network.py        # MLP NumPy, forward individual y por población
 │   ├── fitness.py
@@ -83,6 +84,8 @@ python scripts/train.py --config configs/exp001.yaml
 python scripts/walkforward.py --config configs/exp002.yaml
 python scripts/random_test.py --config configs/exp003.yaml
 python scripts/spread_filter_test.py --config configs/exp006.yaml
+python scripts/download_rates.py
+python scripts/swap_test.py --config configs/exp008.yaml
 ```
 
 ## Formato de cada experimento
