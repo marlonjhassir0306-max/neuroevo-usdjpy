@@ -6,7 +6,6 @@ Ejemplo:
 
 import argparse
 import json
-import math
 import shutil
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -18,7 +17,7 @@ import yaml
 from neuroevo.backtest import Costs, fixed_decisions, run_backtest
 from neuroevo.baselines import buy_and_hold, ema_cross, random_agents
 from neuroevo.data import AGGREGATED_MINUTES, load_candles
-from neuroevo.evaluate import summarize
+from neuroevo.evaluate import json_number, summarize
 from neuroevo.rules import ExecutionMask, execution_mask, load_rules
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,23 +35,18 @@ def simulate_random(
     return summarize(result, candles.index)
 
 
-def clean(value: float) -> float | None:
-    """JSON no admite NaN ni infinito."""
-    return round(float(value), 6) if math.isfinite(value) else None
-
-
 def one_agent(table: pd.DataFrame) -> dict:
-    return {name: clean(value) for name, value in table.iloc[0].astype(float).items()}
+    return {name: json_number(value) for name, value in table.iloc[0].astype(float).items()}
 
 
 def many_agents(table: pd.DataFrame) -> dict:
     """Percentiles 5, 50 y 95 de cada métrica, y la fracción de quebrados."""
     numbers = table.drop(columns=["ruined", "sharpe_error"]).astype(float)
     summary = {
-        name: {f"p{q:02d}": clean(np.nanpercentile(values, q)) for q in (5, 50, 95)}
+        name: {f"p{q:02d}": json_number(np.nanpercentile(values, q)) for q in (5, 50, 95)}
         for name, values in numbers.items()
     }
-    return {"agents": len(table), "ruined_share": clean(table["ruined"].mean()), **summary}
+    return {"agents": len(table), "ruined_share": json_number(table["ruined"].mean()), **summary}
 
 
 def main() -> None:

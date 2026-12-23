@@ -1,5 +1,7 @@
 """Métricas de un backtest, siempre netas de costos (PLAN.md §6.4)."""
 
+import math
+
 import numpy as np
 import pandas as pd
 
@@ -48,6 +50,11 @@ def _ratio(top: np.ndarray, bottom: np.ndarray) -> np.ndarray:
     """División que da inf si solo falta el denominador y NaN si faltan los dos."""
     with np.errstate(divide="ignore", invalid="ignore"):
         return top / bottom
+
+
+def json_number(value: float) -> float | None:
+    """Número listo para JSON, que no admite NaN ni infinito."""
+    return round(float(value), 6) if math.isfinite(value) else None
 
 
 def summarize(result: BacktestResult, index: pd.DatetimeIndex) -> pd.DataFrame:

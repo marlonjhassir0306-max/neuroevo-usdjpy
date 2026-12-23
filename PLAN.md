@@ -280,6 +280,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 3.2 — Red | ✅ | `network.py`: genoma de 243 números, pesos iniciales con σ = 0.3. El lote coincide exactamente con cada red por separado. Redes al azar en 4 ventanas de 3 meses de desarrollo: unas 830 operaciones y −6.5 % de mediana; ninguna de 150 gana en las 4 |
 | 2026-12-22 | Fase 4.1 — Fitness | ✅ | `fitness.py`. En 150 redes al azar, la nota media tiene correlación de −0.93 con el número de operaciones: al principio la evolución seleccionará sobre todo redes que operan poco. 1.9 s por generación, sin paralelizar |
 | 2026-12-22 | Fase 4.2 — Operadores genéticos | ✅ | `ga.py`. Al imitar redes maestras, la evolución acierta 78–83 % y la búsqueda al azar con igual esfuerzo 51–65 %. El cruce dio una mejora pequeña (1 a 3 puntos) en ese problema: vale la pena probarlo como experimento |
+| 2026-12-22 | Fase 4.3 — Entrenamiento | ✅ | `scripts/train.py`, EXP-001 con 5 semillas (2 min cada una). La nota en desarrollo sube de −3.6 % a +0.6 % en promedio; en validación se estanca en −0.4 %: sobreajuste. Candidata (semilla 3): +10.6 % en validación contra +20.0 % de buy & hold |
 
 ---
 

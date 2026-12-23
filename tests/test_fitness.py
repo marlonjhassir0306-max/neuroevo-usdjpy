@@ -6,9 +6,11 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from neuroevo.backtest import Costs
 from neuroevo.features import N_INPUTS, PRICE_INPUTS, PriceFeatures
 from neuroevo.fitness import (
-    FitnessConfig, Market, fitness_score, population_fitness, sample_windows,
+    FitnessConfig, Market, ParallelFitness, consecutive_windows, fitness_score,
+    population_fitness, sample_windows,
 )
 from neuroevo.network import N_PARAMS, random_population
 from neuroevo.rules import ExecutionMask
@@ -149,3 +151,26 @@ def test_misaligned_market_is_rejected() -> None:
     with pytest.raises(ValueError, match="mismo largo"):
         replace(market, candles=market.candles[1:])
     assert market.features.values.shape[1] == N_INPUTS - 2
+
+
+# --- Ventanas seguidas y evaluación en paralelo ---
+
+def test_consecutive_windows_cover_the_period() -> None:
+    windows = consecutive_windows(INDEX, CONFIG)
+    assert len(windows) == 8 * 4  # 8 años; la última termina un día antes y cuenta
+    assert windows[0].start == 0
+    assert all(a.stop == b.start for a, b in zip(windows, windows[1:]))
+    assert INDEX[windows[5].start] == pd.Timestamp("2016-04-01", tz="UTC")
+    # Con un mes menos, la última ventana queda corta y se omite.
+    assert len(consecutive_windows(INDEX[: -48 * 30], CONFIG)) == 31
+
+
+def test_parallel_gives_exactly_the_same() -> None:
+    genomes = random_population(8, np.random.default_rng(0))
+    market, windows = make_market(), [slice(0, 400), slice(600, 1000), slice(1100, 1500)]
+    serial = population_fitness(genomes, market, windows)
+    with ParallelFitness(market, CONFIG, Costs(), workers=2) as score:
+        parallel = score(genomes, windows)
+    assert (serial.score == parallel.score).all()
+    assert (serial.returns == parallel.returns).all()
+    assert (serial.trades == parallel.trades).all()

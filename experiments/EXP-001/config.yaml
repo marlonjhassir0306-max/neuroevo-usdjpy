@@ -1,0 +1,32 @@
+# EXP-001: primer entrenamiento, con los valores del plan (PLAN.md §6).
+experiment: EXP-001
+pair: USDJPY
+timeframe: M30
+session_rules: configs/session_rules.yaml
+seeds: [1, 2, 3, 4, 5]
+workers: 4  # procesos en paralelo; no cambia el resultado
+snapshot_every: 10  # generaciones entre fotos de la élite, para la gráfica
+
+costs:  # por lado, en pips; el spread sale de los datos
+  slippage_pips: 0.2
+  commission_pips: 0.0
+
+network:
+  initial_sigma: 0.3
+
+fitness:
+  kappa: 0.2
+  lambda_: 0.1
+  min_trades: 20
+  inactivity_penalty: 0.10
+  n_windows: 4
+  window_months: 3
+
+ga:
+  population: 150
+  generations: 300
+  elites: 5
+  tournament_size: 3
+  sigma_start: 0.1
+  sigma_end: 0.02
+  crossover_rate: 0.0

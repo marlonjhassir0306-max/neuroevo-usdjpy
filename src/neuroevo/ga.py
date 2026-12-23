@@ -4,6 +4,7 @@ No saben nada de trading: reciben genomas y notas, y devuelven la generación
 siguiente. Toda la aleatoriedad viene del generador `rng` que se les pasa.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 
 import numpy as np
@@ -82,3 +83,24 @@ def next_generation(
         children = crossover(children, others, config.crossover_rate, rng)
     noise = rng.normal(0.0, mutation_sigma(generation, config), children.shape)
     return np.concatenate([genomes[elite_indices(score, config.elites)], children + noise])
+
+
+def evolve(
+    genomes: np.ndarray,
+    evaluate: Callable[[np.ndarray, int], np.ndarray],
+    config: GAConfig,
+    rng: np.random.Generator,
+    observe: Callable[[int, np.ndarray, np.ndarray], None] | None = None,
+) -> np.ndarray:
+    """El ciclo completo: calificar, seleccionar y mutar, generación por generación.
+
+    `evaluate(genomas, generación)` devuelve las notas. `observe(generación, genomas,
+    notas)` permite guardar el historial. Devuelve la última población calificada.
+    """
+    for generation in range(config.generations):
+        score = evaluate(genomes, generation)
+        if observe is not None:
+            observe(generation, genomes, score)
+        if generation < config.generations - 1:
+            genomes = next_generation(genomes, score, generation, config, rng)
+    return genomes

@@ -6,6 +6,7 @@ R es el retorno neto en cada ventana. κ y λ son el precio del riesgo: con los
 valores por defecto, F es positiva a partir de un Sharpe cercano a 0.5.
 """
 
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass
 
 import numpy as np
@@ -18,6 +19,7 @@ from neuroevo.network import network_policy
 from neuroevo.rules import ExecutionMask
 
 MAX_ATTEMPTS = 1000
+EDGE = pd.Timedelta(days=5)  # lo que puede faltarle a la última ventana (festivos)
 
 
 @dataclass(frozen=True)
@@ -82,6 +84,21 @@ def sample_windows(
     raise ValueError("No caben tantas ventanas sin solaparse en el periodo")
 
 
+def consecutive_windows(
+    index: pd.DatetimeIndex, config: FitnessConfig, first: int = 0
+) -> list[slice]:
+    """Ventanas seguidas que cubren todo el periodo. Si la última queda corta, se omite."""
+    windows, start, number = [], first, 0
+    while True:
+        number += 1
+        end = index[first] + pd.DateOffset(months=config.window_months * number)
+        if start >= len(index) or end > index[-1] + EDGE:
+            return windows
+        stop = int(index.searchsorted(end))
+        windows.append(slice(int(start), stop))
+        start = stop
+
+
 def fitness_score(
     returns: np.ndarray, drawdowns: np.ndarray, trades: np.ndarray, config: FitnessConfig
 ) -> np.ndarray:
@@ -95,6 +112,23 @@ def fitness_score(
     )
 
 
+def _simulate_window(
+    genomes: np.ndarray, market: Market, rows: slice, costs: Costs
+) -> np.ndarray:
+    """Retorno, caída máxima y operaciones de cada red en una ventana, (3, redes)."""
+    part = market.window(rows)
+    policy = network_policy(genomes, part.features)
+    result = run_backtest(part.candles, policy, len(genomes), costs, part.mask)
+    table = summarize(result, part.candles.index)
+    return table[["net_return", "max_drawdown", "trades"]].to_numpy(dtype=float).T
+
+
+def _combine(windows: list[np.ndarray], config: FitnessConfig) -> PopulationFitness:
+    returns, drawdowns, trades = np.stack(windows, axis=1)
+    score = fitness_score(returns, drawdowns, trades, config)
+    return PopulationFitness(score, returns, drawdowns, trades)
+
+
 def population_fitness(
     genomes: np.ndarray,
     market: Market,
@@ -103,15 +137,39 @@ def population_fitness(
     costs: Costs = Costs(),
 ) -> PopulationFitness:
     """Simula toda la población en cada ventana y la califica."""
-    tables = []
-    for rows in windows:
-        part = market.window(rows)
-        policy = network_policy(genomes, part.features)
-        result = run_backtest(part.candles, policy, len(genomes), costs, part.mask)
-        tables.append(summarize(result, part.candles.index))
-    returns, drawdowns, trades = (
-        np.array([table[name].to_numpy() for table in tables])
-        for name in ("net_return", "max_drawdown", "trades")
-    )
-    score = fitness_score(returns, drawdowns, trades, config)
-    return PopulationFitness(score, returns, drawdowns, trades)
+    return _combine([_simulate_window(genomes, market, w, costs) for w in windows], config)
+
+
+_worker_market: Market | None = None  # cada proceso guarda su copia del mercado
+
+
+def _start_worker(market: Market) -> None:
+    global _worker_market
+    _worker_market = market
+
+
+def _worker_window(genomes: np.ndarray, rows: slice, costs: Costs) -> np.ndarray:
+    return _simulate_window(genomes, _worker_market, rows, costs)
+
+
+class ParallelFitness:
+    """Igual que `population_fitness`, con cada ventana en un proceso distinto.
+
+    Se usa con `with`, para que los procesos se cierren al terminar.
+    """
+
+    def __init__(
+        self, market: Market, config: FitnessConfig, costs: Costs, workers: int
+    ) -> None:
+        self.config, self.costs = config, costs
+        self._pool = ProcessPoolExecutor(workers, initializer=_start_worker, initargs=(market,))
+
+    def __enter__(self) -> "ParallelFitness":
+        return self
+
+    def __exit__(self, *error: object) -> None:
+        self._pool.shutdown(cancel_futures=True)
+
+    def __call__(self, genomes: np.ndarray, windows: list[slice]) -> PopulationFitness:
+        jobs = [self._pool.submit(_worker_window, genomes, w, self.costs) for w in windows]
+        return _combine([job.result() for job in jobs], self.config)

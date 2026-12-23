@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from neuroevo.ga import (
-    GAConfig, crossover, elite_indices, mutation_sigma, next_generation, tournament,
+    GAConfig, crossover, elite_indices, evolve, mutation_sigma, next_generation, tournament,
 )
 from neuroevo.network import N_PARAMS, random_population, split_genomes
 
@@ -137,3 +137,31 @@ def test_evolution_beats_random_search(teacher_seed: int, crossover_rate: float)
     print(f"maestra {teacher_seed}, cruce {crossover_rate}: "
           f"evolución {evolved:.3f}, azar {random_search:.3f}")
     assert evolved > random_search + 0.05
+
+
+# --- El ciclo ---
+
+def run_evolution(seed: int, generations: int = 6):
+    config = GAConfig(population=20, generations=generations, elites=3)
+    seen = []
+    final = evolve(
+        random_population(20, rng(seed)),
+        lambda genomes, generation: -np.abs(genomes - 1).mean(axis=1),
+        config, rng(seed + 100),
+        observe=lambda generation, genomes, score: seen.append((generation, genomes, score)))
+    return final, seen
+
+
+def test_evolve_scores_every_generation_and_returns_the_last() -> None:
+    final, seen = run_evolution(0)
+    assert [generation for generation, _, _ in seen] == list(range(6))
+    assert all(genomes.shape == (20, N_PARAMS) for _, genomes, _ in seen)
+    assert (final == seen[-1][1]).all()
+    # Con una nota sin ruido, la élite garantiza que la mejor nunca empeora.
+    best = [score.max() for _, _, score in seen]
+    assert best == sorted(best) and best[-1] > best[0]
+
+
+def test_evolve_is_reproducible() -> None:
+    assert (run_evolution(3)[0] == run_evolution(3)[0]).all()
+    assert (run_evolution(3)[0] != run_evolution(4)[0]).any()
