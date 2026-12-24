@@ -2,8 +2,8 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.11 (modelo de swap y resultado de la Puerta 1 tras el ciclo 1)
-- **Fecha:** 2026-12-22
+- **Versión:** 1.12 (resultado del ciclo 2: entrenar solo con datos recientes)
+- **Fecha:** 2026-12-23
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
 ---
@@ -135,7 +135,7 @@ Analogía con el Hill Climb: allá las 14 entradas describían el terreno que ve
 F = media_k(R_neto_k) − κ · desv_k(R_neto_k) − λ · media_k(MaxDD_k) − P · media_k(max(0, 1 − operaciones_k / N_min))
 ```
 
-- `R_neto`: retorno neto después de costos en la ventana k.
+- `R_neto`: retorno neto después de costos en la ventana k. Desde el ciclo 2 incluye el swap (v1.12).
 - κ = 0.2, λ = 0.1, N_min = 20 operaciones por ventana, P = 10 %. No operar nada da F = −10 %.
 - Con estos valores, F es positiva a partir de un Sharpe cercano a 0.5, el que pide la Puerta 1. Lectura: F muy negativo = opera demasiado; F ≈ 0 = solo aprendió a quedarse quieta; F > 0 = ganó lo suficiente para justificar el riesgo.
 - Las K = 4 ventanas de una generación no se solapan.
@@ -146,7 +146,7 @@ F = media_k(R_neto_k) − κ · desv_k(R_neto_k) − λ · media_k(MaxDD_k) − 
 - Spread: real (ASK − BID) de los datos.
 - Deslizamiento: 0.2 pips por lado (configurable).
 - Comisión: 0 (bróker con spread), configurable.
-- Swap nocturno (v1.11): a las 17:00 NY, quien esté largo recibe (tasa de EE. UU. − tasa de Japón − 1 %) / 365 del capital por noche, y quien esté corto recibe (−diferencia − 1 %) / 365. El miércoles cuenta 3 noches. Tasas de FRED; el 1 % es la comisión anual del bróker. No es una entrada de la red.
+- Swap nocturno (v1.11): a las 17:00 NY, quien esté largo recibe (tasa de EE. UU. − tasa de Japón − 1 %) / 365 del capital por noche, y quien esté corto recibe (−diferencia − 1 %) / 365. El miércoles cuenta 3 noches. Tasas de FRED; el 1 % es la comisión anual del bróker. No es una entrada de la red. En la separación entre marea y habilidad, los intereses cuentan como marea.
 
 ### 6.6 Reglas de horario y spread (v1.5)
 
@@ -157,14 +157,14 @@ Todas las horas se calculan en `America/New_York`, para que el horario de verano
 | # | Regla | Detalle | Python | Pine | Bot |
 |---|---|---|---|---|---|
 | R1 | **Ventana bloqueada** | Sin entradas nuevas de 16:45 a 18:15 NY todos los días, incluida la apertura del domingo (17:00 NY). Se puede entrar de nuevo desde las 18:15; en M30, la primera apertura permitida es la de las 18:30. Las salidas sí se permiten. | ✅ | ✅ | ✅ |
-| R2 | **Filtro de spread: cancelar y reevaluar** | Si el spread en el momento de entrar supera `k × spread normal`, con k = 3 inicial, la entrada **se cancela**. En la vela siguiente la red vuelve a decidir con datos nuevos: no es una entrada tardía automática. El *spread normal* es la mediana de las M15 de esa misma hora y día de la semana en las **12 semanas anteriores**, sin incluir el día actual. Con menos de 6 de esos días disponibles, R2 no actúa. Solo aplica a entradas; las salidas siempre se ejecutan. | ✅ (spread en la apertura de t+1 = ASK − BID) | ❌ (no hay BID/ASK; se modela con deslizamiento) | ✅ (precio actual del bróker) |
+| R2 | **Filtro de spread: cancelar y reevaluar** | Si el spread en el momento de entrar supera `k × spread normal`, con k = 4 (3 hasta el ciclo 1), la entrada **se cancela**. En la vela siguiente la red vuelve a decidir con datos nuevos: no es una entrada tardía automática. El *spread normal* es la mediana de las M15 de esa misma hora y día de la semana en las **12 semanas anteriores**, sin incluir el día actual. Con menos de 6 de esos días disponibles, R2 no actúa. Solo aplica a entradas; las salidas siempre se ejecutan. | ✅ (spread en la apertura de t+1 = ASK − BID) | ❌ (no hay BID/ASK; se modela con deslizamiento) | ✅ (precio actual del bróker) |
 | R3 | **Cierre antes del fin de semana** | Cerrar toda posición en la última vela que cierra antes de las 16:30 NY del viernes: se sale a las 16:00 en M30 y H1, y a las 16:15 en M15. Desde ahí no se permite entrar hasta que cierre el mercado. No detecta los cierres anticipados por festivos. | ✅ | ✅ | ✅ |
 | R4 | **Mismas reglas en todas partes** | Los parámetros de R1–R3 viven en un solo archivo (`configs/session_rules.yaml`), y `export_pine.py` los copia al script de Pine. | ✅ | ✅ | ✅ |
 | R5 | **Umbrales medidos, no supuestos** | La mediana y el percentil 95 por hora y día de la semana se miden con datos de **desarrollo** (2015–2022) en la Fase 1 y se guardan en `data/processed/spread_profile.parquet`. Ese perfil es descriptivo; R2 usa la mediana móvil, que en cada momento solo mira el pasado. | ✅ | — | ✅ |
 
 **Experimento A/B de R2 (Fase 5.3):** mismo modelo y mismas semillas, con y sin R2, ambos con costos reales. Se conserva R2 solo si mejora el resultado neto o reduce el drawdown sin empeorar el retorno de forma significativa. Se evalúa además k ∈ {2, 3, 4}. El resultado se anota en §11.
 
-**Resultado (v1.10, EXP-006):** R2 se queda y su límite pasa a k = 4 desde los entrenamientos del ciclo 2. Los experimentos EXP-001 a 007 y la revisión de la candidata de H1 usan k = 3; `session_rules.yaml` se cambia al empezar el ciclo 2.
+**Resultado (v1.10, EXP-006):** R2 se queda y su límite pasa a k = 4 desde los entrenamientos del ciclo 2. Los experimentos EXP-000 a 008 usan k = 3: para repetirlos hay que volver al commit `de48765`.
 
 ---
 
@@ -236,9 +236,11 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 
 Si **no** se pasa: iterar como máximo 3 ciclos (features, fitness, H1 en lugar de M30), usando solo desarrollo y validación. Cada ciclo se registra, porque elegir varias veces sobre la misma validación la vuelve optimista.
 
-**Ciclos usados (v1.10): 1 de 3.**
+**Ciclos usados (v1.12): 2 de 3.**
 - **Ciclo 1:** H1 en lugar de M30 (EXP-004, 005 y 007). Su candidata supera a buy & hold por 0.3 puntos sin contar el swap, pero el walk-forward falla. Con swap (EXP-008), buy & hold gana 28.1 % y la candidata 23.4 %: **no pasa la Puerta 1**. El test sigue sellado.
-- **Ciclo 2 (siguiente):** entrenar solo con datos recientes. Hipótesis: el mercado cambia tanto que los años viejos estorban. Se mide con el walk-forward, con los mismos exámenes (2019–2022) y 2 años de entrenamiento en lugar de 4. Por decidir antes de la Fase 5.4: si el modelo final se reentrena con los datos más recientes antes de llevarlo a TradingView.
+- **Ciclo 2:** entrenar solo con datos recientes, 2 años en lugar de 4 (EXP-009 y 010, walk-forward en H1 con los mismos exámenes). Los 2 años pierden en los 4 exámenes (nota media −2.9 % contra −1.0 %) y ningún grupo muestra habilidad. Termina **sin tocar la validación** y sin candidata nueva.
+- **Ciclo 3 (último):** por definir.
+- **Por decidir antes de la Fase 5.4:** si el modelo final se reentrena con los datos más recientes antes de llevarlo a TradingView.
 
 **Confirmación en el test (Fase 5.4):** al pasar la puerta o agotar los 3 ciclos, se abre el test una sola vez con el modelo congelado y se miden los mismos criterios. El resultado es positivo solo si los cumple en validación **y** en test. No se itera después de ver el test.
 
@@ -292,6 +294,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-22 | Fase 5.2 — Prueba contra el azar | ✅ | EXP-003, candidata en validación: percentil 99.6 frente a redes aleatorias (cumple el criterio) y 70.5 frente a sus copias corridas en el tiempo: no se detecta que sepa cuándo entrar |
 | 2026-12-23 | Fase 5.3 — Control H1 y filtro R2 | ✅ | EXP-004 a 007. Walk-forward en H1 igual de malo que en M30 (nota −1.2 %, 0 de 4 años con habilidad). La candidata de H1 iguala a buy & hold en validación (+20.3 % contra +20.0 %, sin swap). R2 casi no influye. Puerta 1: M30 no pasa; H1 queda pendiente del swap |
 | 2026-12-23 | Fase 5.3 — Swap y Puerta 1 | ✅ | EXP-008. Ninguna candidata pasa: H1 +23.4 % y M30 +15.1 % contra +28.1 % de buy & hold. Sigue el ciclo 2 |
+| 2026-12-23 | Fase 5.3 — Ciclo 2, datos recientes | ✅ | EXP-009 (2 años) y EXP-010 (4 años). Con 2 años: mejor nota al entrenar (5.7 % contra 2.5 %) y peor en el examen (−2.9 % contra −1.0 %), sobreajuste. Sin habilidad en ningún grupo. Queda 1 ciclo |
 
 ---
 
@@ -327,3 +330,5 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-23 | v1.10: R2 se queda, con k = 4 desde el ciclo 2 | R2 con k = 3 no mejora el retorno (−0.12 ± 0.20 puntos). k = 4 supera a k = 3 por 0.31 ± 0.13 contando por periodo: evidencia débil, pero cancela menos entradas y conserva la protección ante spreads extremos |
 | 2026-12-23 | v1.11: swap con tasas oficiales y comisión de 1 % anual por lado | No hay historial de swaps reales de 2023–2024. El 1 % es lo que publica OANDA para la mayoría de pares. Con 0.5 % o 2 % la decisión no cambia |
 | 2026-12-23 | Puerta 1 tras el ciclo 1: no se pasa | Ambas candidatas cumplen todos los criterios menos superar a buy & hold |
+| 2026-12-23 | v1.12: el swap entra en la nota y en la marea | Los intereses cambian qué conviene hacer: la red debe entrenarse con lo mismo con lo que se la evalúa |
+| 2026-12-23 | v1.12: se sigue entrenando con 4 años, no con 2 | Pierden en los 4 exámenes, por 1.9 ± 0.5 puntos de nota. El experimento mezcla cantidad y antigüedad de los datos: no prueba que los datos viejos sean tan útiles como los nuevos |

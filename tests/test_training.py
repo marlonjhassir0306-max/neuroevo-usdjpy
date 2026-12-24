@@ -26,6 +26,15 @@ def test_exam_starts_after_the_training_data(year: int) -> None:
     assert len(consecutive_windows(INDEX[exam], FitnessConfig())) == 4
 
 
+@pytest.mark.parametrize("year", [2019, 2020, 2021, 2022])
+def test_shorter_training_keeps_the_same_exam(year: int) -> None:
+    long_train, long_exam = split_years(INDEX, year, 4, WARMUP)
+    short_train, short_exam = split_years(INDEX, year, 2, WARMUP)
+    assert short_exam == long_exam
+    assert short_train.stop == long_train.stop == short_exam.start
+    assert set(INDEX[short_train].year) == {year - 2, year - 1}
+
+
 def test_exam_without_enough_data_is_rejected() -> None:
     for year in (2018, 2023):
         with pytest.raises(ValueError, match="suficientes"):

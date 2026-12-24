@@ -6,7 +6,12 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from neuroevo.backtest import fixed_decisions, run_backtest
+from neuroevo.backtest import Costs, fixed_decisions, run_backtest
+from neuroevo.evaluate import tide_and_skill
+from neuroevo.features import PRICE_INPUTS, PriceFeatures
+from neuroevo.fitness import Market, population_fitness
+from neuroevo.network import network_policy, random_population
+from neuroevo.rules import ExecutionMask
 from neuroevo.swap import RATE_FILES, add_swap, load_rate_gap, swap_per_candle
 
 # 5 % de diferencia y 1 % de comisión: el largo cobra 4 % y el corto paga 6 %.
@@ -28,7 +33,7 @@ def swap_of(candles: pd.DataFrame, targets) -> np.ndarray:
     """Swap total de cada agente."""
     targets = np.asarray(targets)
     result = run_backtest(candles, fixed_decisions(targets), targets.shape[1])
-    return (add_swap(result, candles.index, GAP, FEE).equity - result.equity)[-1]
+    return (add_swap(result, swap_per_candle(candles.index, GAP, FEE)).equity - result.equity)[-1]
 
 
 def always(candles: pd.DataFrame) -> np.ndarray:
@@ -73,8 +78,8 @@ def test_only_positions_held_at_five_pay() -> None:
 
 def test_payment_arrives_with_the_five_pm_candle() -> None:
     candles = make_candles("2015-07-06 10:00", "2015-07-06 20:00", minutes=30)
-    long_amount, _ = swap_per_candle(candles.index, GAP, FEE)
-    paid = candles.index[long_amount != 0].tz_convert("America/New_York")
+    swap = swap_per_candle(candles.index, GAP, FEE)
+    paid = candles.index[swap.long != 0].tz_convert("America/New_York")
     assert paid.strftime("%H:%M").tolist() == ["17:00"]
 
 
@@ -90,3 +95,41 @@ def test_rate_gap_uses_the_month_average_for_japan(tmp_path: Path) -> None:
     (tmp_path / RATE_FILES["japan"]).write_text(
         "observation_date,X\n2023-01-01,-0.02\n2023-02-01,0.08\n")
     assert load_rate_gap(tmp_path).tolist() == pytest.approx([0.0435, 0.0425, 0.0450])
+
+
+# --- El swap dentro de la nota ---
+
+def make_market(candles: pd.DataFrame, with_swap: bool) -> Market:
+    count = len(candles)
+    values = np.random.default_rng(0).normal(0, 1, (count, len(PRICE_INPUTS)))
+    return Market(candles, PriceFeatures(values, np.full(count, 11.0)),
+                  ExecutionMask(np.ones(count, bool), np.zeros(count, bool)),
+                  swap_per_candle(candles.index, GAP, FEE) if with_swap else None)
+
+
+def test_fitness_includes_the_swap_of_each_window() -> None:
+    candles = make_candles("2015-01-05 10:00", "2015-03-05 10:00")
+    genomes = random_population(6, np.random.default_rng(1))
+    plain, full = make_market(candles, False), make_market(candles, True)
+    windows = [slice(0, 400), slice(500, 900)]
+    without, with_swap = (population_fitness(genomes, m, windows) for m in (plain, full))
+    assert (without.trades == with_swap.trades).all()  # las decisiones no cambian
+    for k, rows in enumerate(windows):
+        # Lo mismo que simular sin swap y sumarlo aparte, como en EXP-008.
+        part = plain.window(rows)
+        result = part.run(network_policy(genomes, part.features), len(genomes), Costs())
+        apart = add_swap(result, swap_per_candle(part.candles.index, GAP, FEE))
+        assert with_swap.returns[k] == pytest.approx(apart.equity[-1] - 1, abs=1e-12)
+        assert (with_swap.returns[k] != without.returns[k]).any()
+
+
+def test_always_long_has_no_skill_even_with_interest() -> None:
+    # Precio quieto: todo lo que gana es interés, y eso es marea, no habilidad.
+    candles = make_candles("2015-01-05 10:00", "2015-06-05 10:00")
+    market = make_market(candles, True)
+    result = market.run(fixed_decisions(np.ones(len(candles))), 1, Costs(slippage_pips=0))
+    tide, skill = tide_and_skill(result, candles, market.swap.carry())
+    nights = (market.swap.long[1:] != 0).sum()
+    assert tide[0] == pytest.approx(151 * 0.05 / 365, rel=0.02)  # 151 noches al 5 %
+    assert skill[0] == pytest.approx(-151 * 0.01 / 365, rel=0.02)  # la comisión
+    assert nights == 109 and tide[0] + skill[0] == pytest.approx(result.equity[-1, 0] - 1)

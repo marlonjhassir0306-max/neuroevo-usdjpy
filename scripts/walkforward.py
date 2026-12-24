@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 import yaml
 
-from neuroevo.backtest import BacktestResult, Costs, fixed_decisions, run_backtest
+from neuroevo.backtest import BacktestResult, Costs, fixed_decisions
 from neuroevo.baselines import ema_cross
 from neuroevo.evaluate import (
     daily_returns, json_number, market_return, sharpe, summarize, tide_and_skill,
@@ -37,10 +37,11 @@ import matplotlib.pyplot as plt  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def measure(result: BacktestResult, candles: pd.DataFrame) -> dict:
+def measure(result: BacktestResult, market: Market) -> dict:
     """Métricas de un solo agente en el examen, con marea y habilidad."""
-    row = summarize(result, candles.index).iloc[0].astype(float)
-    tide, skill = tide_and_skill(result, candles)
+    row = summarize(result, market.candles.index).iloc[0].astype(float)
+    carry = 0.0 if market.swap is None else market.swap.carry()
+    tide, skill = tide_and_skill(result, market.candles, carry)
     names = ("net_return", "max_drawdown", "sharpe", "trades", "exposure")
     return {name: json_number(row[name]) for name in names} | {
         "tide": json_number(tide[0]), "skill": json_number(skill[0])}
@@ -92,8 +93,11 @@ def main() -> None:
     costs, plan = Costs(**config["costs"]), config["walk_forward"]
 
     rules = load_rules(ROOT / config["session_rules"])
+    swap = {}
+    if "swap" in config:  # los experimentos anteriores al ciclo 2 no lo incluyen
+        swap = {"rates": ROOT / "data" / "raw" / "rates", **config["swap"]}
     dev = load_market(ROOT / "data" / "processed", config["pair"], config["timeframe"],
-                      "dev", rules)
+                      "dev", rules, **swap)
     ema_targets = ema_cross(dev.candles, 20, 50)
 
     runs, references, champions = [], [], []
@@ -108,11 +112,11 @@ def main() -> None:
               f"{train.candles.index[-1]:%Y-%m-%d} ({len(train_windows)} ventanas), "
               f"examen de {len(exam_windows)} ventanas", flush=True)
 
-        ema_run = run_backtest(exam.candles, fixed_decisions(ema_targets[exam_rows]),
-                               costs=costs, mask=exam.mask)
+        ema_run = exam.run(fixed_decisions(ema_targets[exam_rows]), 1, costs)
         references.append({"exam_year": year,
                            "market_return": json_number(market_return(exam.candles)),
-                           "ema_cross": measure(ema_run, exam.candles)})
+                           "carry": json_number(0.0 if exam.swap is None else exam.swap.carry()),
+                           "ema_cross": measure(ema_run, exam)})
         with ParallelFitness(train, fitness, costs, config["workers"]) as score_train:
             for seed in config["seeds"]:
                 started = time.perf_counter()
@@ -124,13 +128,12 @@ def main() -> None:
                 champions.append(champion[0])
 
                 on_exam = population_fitness(champion, exam, exam_windows, fitness, costs)
-                result = run_backtest(exam.candles, network_policy(champion, exam.features),
-                                      costs=costs, mask=exam.mask)
+                result = exam.run(network_policy(champion, exam.features), 1, costs)
                 daily[seed].append(daily_returns(result.equity, exam.candles.index))
                 runs.append({"exam_year": year, "seed": seed,
                              "train_fitness": json_number(on_train.score[best]),
                              "exam_fitness": json_number(on_exam.score[0]),
-                             **measure(result, exam.candles)})
+                             **measure(result, exam)})
                 print(f"  semilla {seed}: entrenar {runs[-1]['train_fitness']:+.4f}, "
                       f"examen {runs[-1]['exam_fitness']:+.4f}, "
                       f"habilidad {runs[-1]['skill']:+.4f} "

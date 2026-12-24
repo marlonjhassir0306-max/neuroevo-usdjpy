@@ -21,7 +21,7 @@ from neuroevo.evaluate import json_number, summarize
 from neuroevo.fitness import Market
 from neuroevo.network import network_policy, random_population
 from neuroevo.rules import load_rules
-from neuroevo.swap import add_swap, load_rate_gap
+from neuroevo.swap import add_swap, load_rate_gap, swap_per_candle
 from neuroevo.training import load_market
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +36,8 @@ def with_fees(
     """Métricas de cada agente sin swap y con cada comisión del bróker."""
     tables = [summarize(result, index)[COLUMNS].assign(case="no_swap")]
     for fee in fees:
-        table = summarize(add_swap(result, index, gap, fee), index)[COLUMNS]
+        table = summarize(
+            add_swap(result, swap_per_candle(index, gap, fee)), index)[COLUMNS]
         tables.append(table.assign(case=f"fee_{fee:g}"))
     return pd.concat(tables).reset_index()
 

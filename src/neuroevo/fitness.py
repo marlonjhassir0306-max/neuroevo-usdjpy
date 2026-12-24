@@ -12,11 +12,12 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from neuroevo.backtest import Costs, run_backtest
+from neuroevo.backtest import BacktestResult, Costs, Decide, run_backtest
 from neuroevo.evaluate import summarize
 from neuroevo.features import PriceFeatures
 from neuroevo.network import network_policy
 from neuroevo.rules import ExecutionMask
+from neuroevo.swap import SwapAmounts, add_swap
 
 MAX_ATTEMPTS = 1000
 EDGE = pd.Timedelta(days=5)  # lo que puede faltarle a la última ventana (festivos)
@@ -41,10 +42,13 @@ class Market:
     candles: pd.DataFrame
     features: PriceFeatures
     mask: ExecutionMask
+    swap: SwapAmounts | None = None  # sin swap, los intereses no se cuentan
 
     def __post_init__(self) -> None:
         sizes = {len(self.candles), len(self.features.values), len(self.features.atr_pips),
                  len(self.mask.can_enter), len(self.mask.must_close)}
+        if self.swap is not None:
+            sizes |= {len(self.swap.long), len(self.swap.short)}
         if len(sizes) != 1:
             raise ValueError("Velas, entradas y reglas deben tener el mismo largo")
 
@@ -54,7 +58,14 @@ class Market:
             self.candles.iloc[rows],
             PriceFeatures(self.features.values[rows], self.features.atr_pips[rows]),
             ExecutionMask(self.mask.can_enter[rows], self.mask.must_close[rows]),
+            None if self.swap is None else SwapAmounts(
+                self.swap.long[rows], self.swap.short[rows]),
         )
+
+    def run(self, decide: Decide, n_agents: int, costs: Costs) -> BacktestResult:
+        """Simula con las reglas y, si está incluido, el swap."""
+        result = run_backtest(self.candles, decide, n_agents, costs, self.mask)
+        return result if self.swap is None else add_swap(result, self.swap)
 
 
 @dataclass(frozen=True)
@@ -117,8 +128,7 @@ def _simulate_window(
 ) -> np.ndarray:
     """Retorno, caída máxima y operaciones de cada red en una ventana, (3, redes)."""
     part = market.window(rows)
-    policy = network_policy(genomes, part.features)
-    result = run_backtest(part.candles, policy, len(genomes), costs, part.mask)
+    result = part.run(network_policy(genomes, part.features), len(genomes), costs)
     table = summarize(result, part.candles.index)
     return table[["net_return", "max_drawdown", "trades"]].to_numpy(dtype=float).T
 

@@ -14,7 +14,7 @@ CONFIG = Path(__file__).parents[1] / "configs" / "session_rules.yaml"
 RULES = load_rules(CONFIG)
 ALL_OFF = replace(RULES, r1_enabled=False, r2_enabled=False, r3_enabled=False)
 ONLY_R1 = replace(ALL_OFF, r1_enabled=True)
-ONLY_R2 = replace(ALL_OFF, r2_enabled=True)
+ONLY_R2 = replace(ALL_OFF, r2_enabled=True, r2_k=3.0)
 ONLY_R3 = replace(ALL_OFF, r3_enabled=True)
 
 WINTER, SUMMER = "2015-01-07", "2015-07-08"  # miércoles
@@ -37,7 +37,7 @@ def hours(candles: pd.DataFrame, marked: np.ndarray) -> list[str]:
 
 def test_config_matches_the_plan() -> None:
     assert (RULES.r1_start, RULES.r1_end) == (16 * 60 + 45, 18 * 60 + 15)
-    assert (RULES.r2_k, RULES.r2_weeks) == (3.0, 12)
+    assert (RULES.r2_k, RULES.r2_weeks) == (4.0, 12)
     assert RULES.r3_time == 16 * 60 + 30
     assert RULES.r1_enabled and RULES.r2_enabled and RULES.r3_enabled
 
@@ -48,8 +48,8 @@ def test_config_matches_the_plan() -> None:
         ('"16:45"', "16:45"),  # sin comillas YAML lo lee como número
         ('"16:45"', '"25:00"'),
         ('"16:45"', '"19:00"'),  # empieza después de terminar
-        ("k: 3.0", "kk: 3.0"),
-        ("k: 3.0", "k: -1"),
+        ("k: 4.0", "kk: 4.0"),
+        ("k: 4.0", "k: -1"),
         ("America/New_York", "UTC"),
         ("enabled: true", 'enabled: "no"'),
     ],

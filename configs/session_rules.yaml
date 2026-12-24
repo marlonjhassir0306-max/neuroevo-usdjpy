@@ -13,7 +13,7 @@ r1_blocked_window:
 # de esa hora y día de la semana en las `weeks` semanas anteriores.
 r2_spread_filter:
   enabled: true
-  k: 3.0
+  k: 4.0  # 3.0 hasta el commit de48765 (EXP-000 a EXP-008)
   weeks: 12
 
 # R3: el viernes cierra todo al terminar la última vela que cierra antes de `time`,

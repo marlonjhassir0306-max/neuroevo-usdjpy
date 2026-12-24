@@ -5,7 +5,7 @@ tasas, menos la comisión del bróker. Un corto la paga, más la comisión. No c
 las decisiones de la red, así que se suma después de simular.
 """
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +21,19 @@ NIGHTS = np.array([1, 1, 3, 1, 1, 0, 0])
 DAYS_PER_YEAR = 365
 
 
+@dataclass(frozen=True)
+class SwapAmounts:
+    """Lo que recibe cada lado al empezar cada vela, en fracción del capital."""
+
+    long: np.ndarray
+    short: np.ndarray
+
+    def carry(self) -> float:
+        """Interés de estar largo todo el periodo, sin la comisión del bróker."""
+        # La vela 0 no cuenta: aún no se puede tener posición.
+        return float((self.long[1:] - self.short[1:]).sum() / 2)
+
+
 def load_rate_gap(folder: Path) -> pd.Series:
     """Tasa de EE. UU. menos la de Japón, en fracción anual, para cada día."""
     rates = {}
@@ -34,8 +47,8 @@ def load_rate_gap(folder: Path) -> pd.Series:
 
 def swap_per_candle(
     index: pd.DatetimeIndex, rate_gap: pd.Series, broker_fee: float
-) -> tuple[np.ndarray, np.ndarray]:
-    """Lo que recibe un largo y un corto al empezar cada vela, en fracción del capital.
+) -> SwapAmounts:
+    """Swap de cada vela.
 
     Suma todas las 17:00 de Nueva York que pasaron desde la vela anterior, también
     las de festivos sin velas. Un número negativo es un pago.
@@ -52,18 +65,15 @@ def swap_per_candle(
         # Acumulado hasta el inicio de cada día; la diferencia es lo ocurrido entre velas.
         total = np.concatenate([[0.0], np.cumsum(nights * yearly)])[where]
         amounts.append(np.diff(total, prepend=total[0]))
-    return amounts[0], amounts[1]
+    return SwapAmounts(*amounts)
 
 
-def add_swap(
-    result: BacktestResult, index: pd.DatetimeIndex, rate_gap: pd.Series, broker_fee: float
-) -> BacktestResult:
+def add_swap(result: BacktestResult, swap: SwapAmounts) -> BacktestResult:
     """El mismo resultado con el swap sumado al capital.
 
     Solo cambia `equity`; los pips y la tabla de operaciones siguen sin swap.
     """
-    long_amount, short_amount = swap_per_candle(index, rate_gap, broker_fee)
     # Cuenta la posición que venía de la vela anterior: la que cruzó las 17:00.
     held = np.vstack([np.zeros_like(result.position[:1]), result.position[:-1]])
-    received = (held > 0) * long_amount[:, None] + (held < 0) * short_amount[:, None]
+    received = (held > 0) * swap.long[:, None] + (held < 0) * swap.short[:, None]
     return replace(result, equity=result.equity + np.cumsum(received, axis=0))

@@ -1,0 +1,39 @@
+# EXP-010: ciclo 2, walk-forward con 4 años de entrenamiento (PLAN.md §8).
+# EXP-009 y EXP-010 solo se diferencian en train_years.
+experiment: EXP-010
+pair: USDJPY
+timeframe: H1
+session_rules: configs/session_rules.yaml
+seeds: [1, 2, 3, 4, 5]
+workers: 3  # procesos en paralelo; no cambia el resultado
+
+walk_forward:  # entrena con los años previos y examina en el siguiente
+  train_years: 4
+  exam_years: [2019, 2020, 2021, 2022]
+
+costs:  # por lado, en pips; el spread sale de los datos
+  slippage_pips: 0.2
+  commission_pips: 0.0
+
+swap:  # intereses nocturnos, incluidos en la nota
+  broker_fee: 0.01  # anual, por lado
+
+network:
+  initial_sigma: 0.3
+
+fitness:
+  kappa: 0.2
+  lambda_: 0.1
+  min_trades: 20
+  inactivity_penalty: 0.10
+  n_windows: 4
+  window_months: 3
+
+ga:
+  population: 150
+  generations: 300
+  elites: 5
+  tournament_size: 3
+  sigma_start: 0.1
+  sigma_end: 0.02
+  crossover_rate: 0.0

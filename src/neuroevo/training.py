@@ -11,12 +11,22 @@ from neuroevo.fitness import Market, ParallelFitness, sample_windows
 from neuroevo.ga import GAConfig, elite_indices, evolve
 from neuroevo.network import random_population
 from neuroevo.rules import SessionRules, execution_mask
+from neuroevo.swap import load_rate_gap, swap_per_candle
 
 
 def load_market(
-    processed: Path, pair: str, timeframe: str, partition: str, rules: SessionRules
+    processed: Path,
+    pair: str,
+    timeframe: str,
+    partition: str,
+    rules: SessionRules,
+    rates: Path | None = None,
+    broker_fee: float = 0.0,
 ) -> Market:
-    """Velas, entradas y reglas de una partición. Validación usa desarrollo como historia."""
+    """Velas, entradas y reglas de una partición. Validación usa desarrollo como historia.
+
+    Con `rates`, la carpeta de las tasas de interés, también incluye el swap.
+    """
     minutes = AGGREGATED_MINUTES[timeframe]
     candles = load_candles(processed, pair, timeframe, partition)
     m15 = load_candles(processed, pair, "M15", partition)
@@ -24,8 +34,11 @@ def load_market(
     if partition != "dev":
         history = load_candles(processed, pair, timeframe, "dev")
         m15 = pd.concat([load_candles(processed, pair, "M15", "dev"), m15])
+    swap = None
+    if rates is not None:
+        swap = swap_per_candle(candles.index, load_rate_gap(rates), broker_fee)
     return Market(candles, price_features(candles, minutes, history),
-                  execution_mask(candles, minutes, rules, m15))
+                  execution_mask(candles, minutes, rules, m15), swap)
 
 
 def train_seed(

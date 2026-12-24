@@ -1,0 +1,365 @@
+{
+  "summary": {
+    "mean_train_fitness": 0.024663,
+    "mean_exam_fitness": -0.009707,
+    "mean_skill_by_year": {
+      "2019": -0.02102,
+      "2020": 0.005604,
+      "2021": -0.035411,
+      "2022": -0.042106
+    },
+    "years_with_positive_skill": 1
+  },
+  "references": [
+    {
+      "exam_year": 2019,
+      "market_return": -0.009341,
+      "carry": 0.02203,
+      "ema_cross": {
+        "net_return": -0.054064,
+        "max_drawdown": 0.114638,
+        "sharpe": -0.953852,
+        "trades": 169.0,
+        "exposure": 0.973494,
+        "tide": 0.000746,
+        "skill": -0.05481
+      }
+    },
+    {
+      "exam_year": 2020,
+      "market_return": -0.049742,
+      "carry": 0.003962,
+      "ema_cross": {
+        "net_return": 0.022104,
+        "max_drawdown": 0.109886,
+        "sharpe": 0.240083,
+        "trades": 171.0,
+        "exposure": 0.97248,
+        "tide": 0.00063,
+        "skill": 0.021474
+      }
+    },
+    {
+      "exam_year": 2021,
+      "market_return": 0.115155,
+      "carry": 0.001027,
+      "ema_cross": {
+        "net_return": 0.055996,
+        "max_drawdown": 0.038124,
+        "sharpe": 1.049647,
+        "trades": 148.0,
+        "exposure": 0.973237,
+        "tide": 0.011452,
+        "skill": 0.044544
+      }
+    },
+    {
+      "exam_year": 2022,
+      "market_return": 0.138983,
+      "carry": 0.017,
+      "ema_cross": {
+        "net_return": 0.09048,
+        "max_drawdown": 0.122839,
+        "sharpe": 0.830859,
+        "trades": 149.0,
+        "exposure": 0.973718,
+        "tide": 0.033552,
+        "skill": 0.056929
+      }
+    }
+  ],
+  "joined_exams": [
+    {
+      "seed": 1,
+      "net_return": 0.193077,
+      "sharpe": 1.104694,
+      "sharpe_error": 0.492606
+    },
+    {
+      "seed": 2,
+      "net_return": 0.047961,
+      "sharpe": 0.231893,
+      "sharpe_error": 0.492037
+    },
+    {
+      "seed": 3,
+      "net_return": -0.261328,
+      "sharpe": -1.051369,
+      "sharpe_error": 0.49255
+    },
+    {
+      "seed": 4,
+      "net_return": -0.07743,
+      "sharpe": -0.25779,
+      "sharpe_error": 0.492044
+    },
+    {
+      "seed": 5,
+      "net_return": -0.119283,
+      "sharpe": -0.437105,
+      "sharpe_error": 0.492104
+    }
+  ],
+  "runs": [
+    {
+      "exam_year": 2019,
+      "seed": 1,
+      "train_fitness": 0.022207,
+      "exam_fitness": 0.001707,
+      "net_return": 0.018514,
+      "max_drawdown": 0.014936,
+      "sharpe": 0.885493,
+      "trades": 260.0,
+      "exposure": 0.073574,
+      "tide": -0.000473,
+      "skill": 0.018987
+    },
+    {
+      "exam_year": 2019,
+      "seed": 2,
+      "train_fitness": 0.024439,
+      "exam_fitness": -0.013164,
+      "net_return": -0.024026,
+      "max_drawdown": 0.036169,
+      "sharpe": -0.692199,
+      "trades": 708.0,
+      "exposure": 0.278233,
+      "tide": 0.002324,
+      "skill": -0.02635
+    },
+    {
+      "exam_year": 2019,
+      "seed": 3,
+      "train_fitness": 0.042522,
+      "exam_fitness": -0.018691,
+      "net_return": -0.029514,
+      "max_drawdown": 0.11376,
+      "sharpe": -0.490515,
+      "trades": 328.0,
+      "exposure": 0.948916,
+      "tide": 0.006816,
+      "skill": -0.03633
+    },
+    {
+      "exam_year": 2019,
+      "seed": 4,
+      "train_fitness": 0.054385,
+      "exam_fitness": -0.005342,
+      "net_return": 0.010085,
+      "max_drawdown": 0.06731,
+      "sharpe": 0.161506,
+      "trades": 477.0,
+      "exposure": 0.952932,
+      "tide": -0.002349,
+      "skill": 0.012434
+    },
+    {
+      "exam_year": 2019,
+      "seed": 5,
+      "train_fitness": 0.030184,
+      "exam_fitness": -0.025096,
+      "net_return": -0.074475,
+      "max_drawdown": 0.086737,
+      "sharpe": -1.831522,
+      "trades": 639.0,
+      "exposure": 0.162249,
+      "tide": -0.000632,
+      "skill": -0.073843
+    },
+    {
+      "exam_year": 2020,
+      "seed": 1,
+      "train_fitness": 0.013809,
+      "exam_fitness": 0.010858,
+      "net_return": 0.056291,
+      "max_drawdown": 0.00754,
+      "sharpe": 2.408756,
+      "trades": 210.0,
+      "exposure": 0.03952,
+      "tide": -0.000315,
+      "skill": 0.056606
+    },
+    {
+      "exam_year": 2020,
+      "seed": 2,
+      "train_fitness": 0.015161,
+      "exam_fitness": -0.001885,
+      "net_return": 0.003838,
+      "max_drawdown": 0.021778,
+      "sharpe": 0.164812,
+      "trades": 457.0,
+      "exposure": 0.08848,
+      "tide": 0.000168,
+      "skill": 0.00367
+    },
+    {
+      "exam_year": 2020,
+      "seed": 3,
+      "train_fitness": 0.041767,
+      "exam_fitness": -0.012094,
+      "net_return": -0.01269,
+      "max_drawdown": 0.071508,
+      "sharpe": -0.165698,
+      "trades": 688.0,
+      "exposure": 0.81152,
+      "tide": -0.000132,
+      "skill": -0.012558
+    },
+    {
+      "exam_year": 2020,
+      "seed": 4,
+      "train_fitness": 0.029707,
+      "exam_fitness": -0.016194,
+      "net_return": -0.039646,
+      "max_drawdown": 0.093129,
+      "sharpe": -0.547099,
+      "trades": 691.0,
+      "exposure": 0.86288,
+      "tide": -0.025809,
+      "skill": -0.013837
+    },
+    {
+      "exam_year": 2020,
+      "seed": 5,
+      "train_fitness": 0.014965,
+      "exam_fitness": -0.004824,
+      "net_return": -0.008093,
+      "max_drawdown": 0.028377,
+      "sharpe": -0.298464,
+      "trades": 362.0,
+      "exposure": 0.08464,
+      "tide": -0.002234,
+      "skill": -0.005859
+    },
+    {
+      "exam_year": 2021,
+      "seed": 1,
+      "train_fitness": 0.011702,
+      "exam_fitness": -0.008952,
+      "net_return": -0.027256,
+      "max_drawdown": 0.037711,
+      "sharpe": -1.645108,
+      "trades": 372.0,
+      "exposure": 0.089423,
+      "tide": 0.001192,
+      "skill": -0.028447
+    },
+    {
+      "exam_year": 2021,
+      "seed": 2,
+      "train_fitness": 0.017793,
+      "exam_fitness": -0.018722,
+      "net_return": -0.059126,
+      "max_drawdown": 0.064286,
+      "sharpe": -2.501161,
+      "trades": 619.0,
+      "exposure": 0.126923,
+      "tide": -0.001043,
+      "skill": -0.058084
+    },
+    {
+      "exam_year": 2021,
+      "seed": 3,
+      "train_fitness": 0.035698,
+      "exam_fitness": -0.036207,
+      "net_return": -0.111316,
+      "max_drawdown": 0.128002,
+      "sharpe": -2.073076,
+      "trades": 633.0,
+      "exposure": 0.947756,
+      "tide": -0.052365,
+      "skill": -0.058952
+    },
+    {
+      "exam_year": 2021,
+      "seed": 4,
+      "train_fitness": 0.011609,
+      "exam_fitness": -0.002938,
+      "net_return": -9.9e-05,
+      "max_drawdown": 0.019825,
+      "sharpe": -0.004822,
+      "trades": 390.0,
+      "exposure": 0.103205,
+      "tide": 0.002533,
+      "skill": -0.002631
+    },
+    {
+      "exam_year": 2021,
+      "seed": 5,
+      "train_fitness": 0.014244,
+      "exam_fitness": -0.008965,
+      "net_return": -0.02935,
+      "max_drawdown": 0.035123,
+      "sharpe": -1.656068,
+      "trades": 491.0,
+      "exposure": 0.098397,
+      "tide": -0.00041,
+      "skill": -0.02894
+    },
+    {
+      "exam_year": 2022,
+      "seed": 1,
+      "train_fitness": 0.025048,
+      "exam_fitness": 0.025779,
+      "net_return": 0.145527,
+      "max_drawdown": 0.059012,
+      "sharpe": 1.828862,
+      "trades": 604.0,
+      "exposure": 0.5625,
+      "tide": 0.048203,
+      "skill": 0.097325
+    },
+    {
+      "exam_year": 2022,
+      "seed": 2,
+      "train_fitness": 0.019647,
+      "exam_fitness": 0.021759,
+      "net_return": 0.127275,
+      "max_drawdown": 0.070595,
+      "sharpe": 1.394308,
+      "trades": 655.0,
+      "exposure": 0.565705,
+      "tide": 0.076454,
+      "skill": 0.050821
+    },
+    {
+      "exam_year": 2022,
+      "seed": 3,
+      "train_fitness": 0.015836,
+      "exam_fitness": -0.034331,
+      "net_return": -0.107807,
+      "max_drawdown": 0.118286,
+      "sharpe": -1.937265,
+      "trades": 463.0,
+      "exposure": 0.155288,
+      "tide": 0.022276,
+      "skill": -0.130083
+    },
+    {
+      "exam_year": 2022,
+      "seed": 4,
+      "train_fitness": 0.025733,
+      "exam_fitness": -0.028456,
+      "net_return": -0.04777,
+      "max_drawdown": 0.138755,
+      "sharpe": -0.418365,
+      "trades": 630.0,
+      "exposure": 0.95,
+      "tide": 0.077704,
+      "skill": -0.125475
+    },
+    {
+      "exam_year": 2022,
+      "seed": 5,
+      "train_fitness": 0.026808,
+      "exam_fitness": -0.018384,
+      "net_return": -0.007364,
+      "max_drawdown": 0.158703,
+      "sharpe": -0.058324,
+      "trades": 516.0,
+      "exposure": 0.955449,
+      "tide": 0.095755,
+      "skill": -0.103119
+    }
+  ]
+}

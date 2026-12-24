@@ -60,15 +60,16 @@ def market_return(candles: pd.DataFrame) -> float:
 
 
 def tide_and_skill(
-    result: BacktestResult, candles: pd.DataFrame
+    result: BacktestResult, candles: pd.DataFrame, carry: float = 0.0
 ) -> tuple[np.ndarray, np.ndarray]:
     """Separa el retorno neto de cada agente en marea y habilidad.
 
     Marea: lo que daría mantener siempre su posición media (largo − corto).
     Habilidad: el resto, es decir, elegir cuándo entrar y salir, menos los costos.
+    `carry` es el interés de estar largo todo el periodo: también es marea.
     """
     # La vela 0 no cuenta: aún no se puede tener posición.
-    tide = result.position[1:].mean(axis=0) * market_return(candles)
+    tide = result.position[1:].mean(axis=0) * (market_return(candles) + carry)
     return tide, result.equity[-1] - 1 - tide
 
 
