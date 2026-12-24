@@ -1,15 +1,18 @@
-"""Tests del entrenamiento y del walk-forward (Fase 5.1)."""
+"""Tests del entrenamiento, el walk-forward y la carga de particiones (Fase 5)."""
+
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from neuroevo.backtest import Costs
-from neuroevo.features import PRICE_INPUTS, PriceFeatures
+from neuroevo.data import processed_path
+from neuroevo.features import PRICE_INPUTS, PriceFeatures, price_features
 from neuroevo.fitness import FitnessConfig, Market, ParallelFitness, consecutive_windows
 from neuroevo.ga import GAConfig
-from neuroevo.rules import ExecutionMask
-from neuroevo.training import split_years, train_seed
+from neuroevo.rules import ExecutionMask, load_rules
+from neuroevo.training import load_market, split_years, train_seed
 
 INDEX = pd.date_range("2015-01-01 22:00", "2022-12-30 21:30", freq="30min", tz="UTC")
 WARMUP = 700
@@ -63,3 +66,31 @@ def test_same_seed_gives_the_same_training() -> None:
     assert first.shape == (8, 243) and small.shape == (8, 83)
     assert [row["generation"] for row in history] == [0, 1, 2]
     assert list(photos) == [0, 2]
+
+
+def test_sealed_market_uses_all_earlier_candles_as_history(tmp_path: Path) -> None:
+    starts = {"dev": "2022-11-07", "val": "2024-11-04", "test": "2025-01-06"}  # lunes
+    rng, parts = np.random.default_rng(0), {}
+    for name, start in starts.items():
+        for timeframe, minutes in (("H1", 60), ("M15", 15)):
+            index = pd.date_range(start, periods=20 * 24 * 60 // minutes, freq=f"{minutes}min",
+                                  tz="UTC", name="timestamp")
+            close = 150 + np.cumsum(rng.normal(0, 0.05, len(index)))
+            prices = {"open": close, "high": close + 0.02, "low": close - 0.02, "close": close}
+            table = pd.DataFrame({f"{side}_{column}": values + shift
+                                  for side, shift in (("bid", 0.0), ("ask", 0.003))
+                                  for column, values in prices.items()}, index=index)
+            path = processed_path(tmp_path, "USDJPY", timeframe, name)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            table.to_parquet(path)
+            parts[name, timeframe] = table
+
+    rules = load_rules(Path(__file__).resolve().parents[1] / "configs" / "session_rules.yaml")
+    with pytest.raises(PermissionError, match="sellado"):
+        load_market(tmp_path, "USDJPY", "H1", "test", rules)
+    market = load_market(tmp_path, "USDJPY", "H1", "test", rules, unlock_sealed=True)
+    test = parts["test", "H1"]
+    assert (market.candles.index == test.index).all()
+    history = pd.concat([parts["dev", "H1"], parts["val", "H1"]])
+    assert (market.features.values == price_features(test, 60, history).values).all()
+    assert np.isfinite(market.features.values).all()  # 960 velas previas: ya hay calentamiento

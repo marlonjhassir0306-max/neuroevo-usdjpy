@@ -94,6 +94,22 @@ def shifted_decisions(position: np.ndarray, shifts: np.ndarray) -> np.ndarray:
     return decisions[rows]
 
 
+def gate(candidate: dict, hold: dict, ema: dict, random_p95: float, limits: dict) -> dict:
+    """Los criterios de la Puerta 1, uno por uno (PLAN.md §8). También se usan en el test."""
+    if candidate["sharpe"] is None:  # no operó: no hay nada que medir
+        candidate = {**candidate, "sharpe": float("-inf")}
+    value = candidate["net_return"]
+    checks = {
+        "net_return_positive": value > 0,
+        "sharpe": candidate["sharpe"] > limits["min_sharpe"],
+        "beats_buy_and_hold": value > hold["net_return"],
+        "beats_ema_cross": value > ema["net_return"],
+        "beats_random_p95": value > random_p95,
+        "enough_trades": candidate["trades"] >= limits["min_trades"],
+    }
+    return {**checks, "passes": all(checks.values())}
+
+
 def json_number(value: float) -> float | None:
     """Número listo para JSON, que no admite NaN ni infinito."""
     return round(float(value), 6) if math.isfinite(value) else None

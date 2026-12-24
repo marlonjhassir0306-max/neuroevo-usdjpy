@@ -13,6 +13,18 @@ from neuroevo.network import N_HIDDEN, random_population
 from neuroevo.rules import SessionRules, execution_mask
 from neuroevo.swap import load_rate_gap, swap_per_candle
 
+# Particiones anteriores a cada una: dan la historia para que los indicadores
+# lleguen ya formados a la primera vela.
+EARLIER = {"dev": [], "val": ["dev"], "test": ["dev", "val"]}
+
+
+def load_history(
+    processed: Path, pair: str, timeframe: str, partition: str
+) -> pd.DataFrame | None:
+    """Todas las velas anteriores a la partición, o None si no hay."""
+    parts = [load_candles(processed, pair, timeframe, name) for name in EARLIER[partition]]
+    return pd.concat(parts) if parts else None
+
 
 def load_market(
     processed: Path,
@@ -22,18 +34,18 @@ def load_market(
     rules: SessionRules,
     rates: Path | None = None,
     broker_fee: float = 0.0,
+    unlock_sealed: bool = False,
 ) -> Market:
-    """Velas, entradas y reglas de una partición. Validación usa desarrollo como historia.
+    """Velas, entradas y reglas de una partición, con las particiones anteriores como historia.
 
     Con `rates`, la carpeta de las tasas de interés, también incluye el swap.
+    `unlock_sealed` abre el test: solo lo usa `scripts/final_test.py`.
     """
     minutes = AGGREGATED_MINUTES[timeframe]
-    candles = load_candles(processed, pair, timeframe, partition)
-    m15 = load_candles(processed, pair, "M15", partition)
-    history = None
-    if partition != "dev":
-        history = load_candles(processed, pair, timeframe, "dev")
-        m15 = pd.concat([load_candles(processed, pair, "M15", "dev"), m15])
+    candles = load_candles(processed, pair, timeframe, partition, unlock_sealed)
+    history = load_history(processed, pair, timeframe, partition)
+    m15 = pd.concat([load_history(processed, pair, "M15", partition),
+                     load_candles(processed, pair, "M15", partition, unlock_sealed)])
     swap = None
     if rates is not None:
         swap = swap_per_candle(candles.index, load_rate_gap(rates), broker_fee)

@@ -17,7 +17,7 @@ import yaml
 from neuroevo.backtest import BacktestResult, Costs, fixed_decisions, run_backtest
 from neuroevo.baselines import buy_and_hold, ema_cross
 from neuroevo.data import load_candles
-from neuroevo.evaluate import json_number, summarize
+from neuroevo.evaluate import gate, json_number, summarize
 from neuroevo.fitness import Market
 from neuroevo.network import network_policy, random_population
 from neuroevo.rules import load_rules
@@ -53,20 +53,6 @@ def simulate_networks(
 def by_case(table: pd.DataFrame, agent: int = 0) -> dict:
     own = table[table["agent"] == agent].set_index("case")[COLUMNS].astype(float)
     return {case: {k: json_number(v) for k, v in row.items()} for case, row in own.iterrows()}
-
-
-def gate(candidate: dict, hold: dict, ema: dict, random_p95: float, limits: dict) -> dict:
-    """Los criterios de la Puerta 1, uno por uno."""
-    value = candidate["net_return"]
-    checks = {
-        "net_return_positive": value > 0,
-        "sharpe": candidate["sharpe"] > limits["min_sharpe"],
-        "beats_buy_and_hold": value > hold["net_return"],
-        "beats_ema_cross": value > ema["net_return"],
-        "beats_random_p95": value > random_p95,
-        "enough_trades": candidate["trades"] >= limits["min_trades"],
-    }
-    return {**checks, "passes": all(checks.values())}
 
 
 def main() -> None:

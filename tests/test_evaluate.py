@@ -6,7 +6,7 @@ import pytest
 
 from neuroevo.backtest import fixed_decisions, run_backtest
 from neuroevo.evaluate import (
-    daily_returns, market_return, max_drawdown, percentile_rank, sharpe, shifted_decisions,
+    daily_returns, gate, market_return, max_drawdown, percentile_rank, sharpe, shifted_decisions,
     summarize, tide_and_skill, trading_day,
 )
 
@@ -159,3 +159,28 @@ def test_shift_test_detects_skill_only_when_it_exists() -> None:
     # Quien conoce el movimiento de la próxima vela debe quedar arriba.
     move = np.append(mids[2:] - mids[1:-1], [0, 0])
     assert shift_test(np.sign(move).astype(int), mids) > 99
+
+
+GOOD = {"net_return": 0.20, "sharpe": 0.9, "trades": 300}
+LIMITS = {"min_sharpe": 0.5, "min_trades": 100}
+
+
+def test_gate_requires_every_criterion() -> None:
+    hold, ema = {"net_return": 0.10}, {"net_return": 0.05}
+    assert gate(GOOD, hold, ema, 0.0, LIMITS)["passes"]
+    failures = {
+        "net_return_positive": ({**GOOD, "net_return": -0.01}, hold, ema, 0.0),
+        "sharpe": ({**GOOD, "sharpe": 0.5}, hold, ema, 0.0),  # debe superarlo, no igualarlo
+        "beats_buy_and_hold": (GOOD, {"net_return": 0.21}, ema, 0.0),
+        "beats_ema_cross": (GOOD, hold, {"net_return": 0.21}, 0.0),
+        "beats_random_p95": (GOOD, hold, ema, 0.21),
+        "enough_trades": ({**GOOD, "trades": 99}, hold, ema, 0.0),
+    }
+    for name, case in failures.items():
+        result = gate(*case, LIMITS)
+        assert not result[name] and not result["passes"]
+
+
+def test_gate_rejects_a_network_that_never_trades() -> None:
+    idle = {"net_return": 0.0, "sharpe": None, "trades": 0}
+    assert not gate(idle, GOOD, GOOD, 0.0, LIMITS)["sharpe"]

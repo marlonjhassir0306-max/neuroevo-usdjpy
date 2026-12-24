@@ -86,6 +86,7 @@ python scripts/random_test.py --config configs/exp003.yaml
 python scripts/spread_filter_test.py --config configs/exp006.yaml
 python scripts/download_rates.py
 python scripts/swap_test.py --config configs/exp008.yaml
+python scripts/final_test.py --config configs/exp012.yaml   # ensayo; --open-test abre el test una sola vez
 ```
 
 ## Formato de cada experimento

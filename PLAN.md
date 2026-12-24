@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.13 (resultado del ciclo 3: red de 4 neuronas; ciclos agotados)
+- **Versión:** 1.14 (protocolo de la evaluación final, escrito antes de abrir el test)
 - **Fecha:** 2026-12-24
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -205,6 +205,7 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 - 5.3 Comparación con las referencias, experimento de control H1 (§8) y **experimento A/B del filtro de spread R2** (§6.6).
 - ⛔ **Puerta 1** (§8): se decide solo con validación, antes de abrir el test.
 - 5.4 **Abrir el test sellado** (una sola vez) con el modelo elegido y congelado, cuando se pase la Puerta 1 o se agoten sus 3 ciclos. Después de verlo no se modifica ni se reentrena el modelo.
+  - **Protocolo (v1.14, EXP-012):** se examina la candidata de H1 (EXP-004, semilla 1) sin reentrenar, con las reglas de su validación (R2 con k = 3). El código y los criterios se suben a GitHub antes de abrir el test. `scripts/final_test.py` ensaya primero en validación y se niega a abrir el test dos veces o con cambios sin subir.
 - **Terminado cuando:** existe `experiments/REPORTE_FASE5.md` con tablas, gráficas y conclusión, sea positiva o negativa.
 
 ### Fase 6 — Exportación a Pine Script
@@ -241,7 +242,7 @@ Si **no** se pasa: iterar como máximo 3 ciclos (features, fitness, H1 en lugar 
 - **Ciclo 2:** entrenar solo con datos recientes, 2 años en lugar de 4 (EXP-009 y 010, walk-forward en H1 con los mismos exámenes). Los 2 años pierden en los 4 exámenes (nota media −2.9 % contra −1.0 %) y ningún grupo muestra habilidad. Termina **sin tocar la validación** y sin candidata nueva.
 - **Ciclo 3:** red de 4 neuronas ocultas en lugar de 12 (EXP-011, walk-forward en H1). Mejora la nota en los 4 exámenes (media −0.4 % contra −1.0 %), casi todo por operar menos y pagar menos costos. Sin habilidad después de costos: termina **sin tocar la validación** y sin candidata nueva.
 - **Ciclos agotados:** sigue la Fase 5.4 con una candidata ya existente.
-- **Por decidir antes de la Fase 5.4:** si el modelo final se reentrena con los datos más recientes antes de llevarlo a TradingView.
+- **Decidido (v1.14):** el modelo final no se reentrena con datos recientes.
 
 **Confirmación en el test (Fase 5.4):** al pasar la puerta o agotar los 3 ciclos, se abre el test una sola vez con el modelo congelado y se miden los mismos criterios. El resultado es positivo solo si los cumple en validación **y** en test. No se itera después de ver el test.
 
@@ -336,3 +337,5 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-23 | v1.12: se sigue entrenando con 4 años, no con 2 | Pierden en los 4 exámenes, por 1.9 ± 0.5 puntos de nota. El experimento mezcla cantidad y antigüedad de los datos: no prueba que los datos viejos sean tan útiles como los nuevos |
 | 2026-12-24 | v1.13: número de neuronas configurable y ciclo 3 con 4 | EXP-009 y 010 muestran sobreajuste, y con menos pesos es más difícil memorizar |
 | 2026-12-24 | v1.13: la red pequeña no pasa a validación | Cumple el criterio de mejorar los exámenes (+0.59 ± 0.19 puntos), pero no el de habilidad, y ambos se fijaron antes de correr |
+| 2026-12-24 | v1.14: el test examina la candidata de H1 sin reentrenar | Fue la mejor en validación. Reentrenada sería otra red, que nunca pasó por validación |
+| 2026-12-24 | v1.14: la candidata conserva R2 con k = 3, leído de la copia de EXP-004 | Son las reglas con las que se validó. Es una excepción a leer siempre `configs/session_rules.yaml`, solo para esta evaluación |
