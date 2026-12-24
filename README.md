@@ -12,7 +12,7 @@ Neuroevolución (algoritmo genético, sin backpropagation) de una red neuronal p
 - **Fase 2 (backtester y referencias), terminada:** ver los [resultados de las referencias](experiments/EXP-000/notes.md).
 - **Fase 3 (entradas y red), terminada.**
 - **Fase 4 (algoritmo genético), terminada:** ver el [primer entrenamiento](experiments/EXP-001/notes.md), que muestra sobreajuste.
-- **Fase 5 (evaluación honesta), en curso:** el [walk-forward](experiments/EXP-002/notes.md) no muestra indicios de habilidad, y la [prueba contra el azar](experiments/EXP-003/notes.md) tampoco. En velas de 1 hora una candidata [iguala a buy & hold](experiments/EXP-004/notes.md) en validación, pero el [walk-forward](experiments/EXP-005/notes.md) también falla y, al contar los [intereses nocturnos](experiments/EXP-008/notes.md), queda por debajo. Entrenar [solo con datos recientes](experiments/EXP-009/notes.md) empeora los exámenes: más sobreajuste.
+- **Fase 5 (evaluación honesta), en curso:** el [walk-forward](experiments/EXP-002/notes.md) no muestra indicios de habilidad, y la [prueba contra el azar](experiments/EXP-003/notes.md) tampoco. En velas de 1 hora una candidata [iguala a buy & hold](experiments/EXP-004/notes.md) en validación, pero el [walk-forward](experiments/EXP-005/notes.md) también falla y, al contar los [intereses nocturnos](experiments/EXP-008/notes.md), queda por debajo. Entrenar [solo con datos recientes](experiments/EXP-009/notes.md) empeora los exámenes: más sobreajuste. Una [red más pequeña](experiments/EXP-011/notes.md) pierde menos porque opera menos, pero tampoco muestra habilidad. Se agotaron los 3 ciclos de mejora; sigue la prueba final.
 
 El plan completo y el registro de progreso están en [PLAN.md](PLAN.md).
 

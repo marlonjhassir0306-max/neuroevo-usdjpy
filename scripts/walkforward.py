@@ -27,7 +27,7 @@ from neuroevo.fitness import (
     FitnessConfig, Market, ParallelFitness, consecutive_windows, population_fitness,
 )
 from neuroevo.ga import GAConfig
-from neuroevo.network import network_policy
+from neuroevo.network import N_HIDDEN, network_policy
 from neuroevo.rules import load_rules
 from neuroevo.training import load_market, split_years, train_seed
 
@@ -121,7 +121,8 @@ def main() -> None:
             for seed in config["seeds"]:
                 started = time.perf_counter()
                 final, _, _ = train_seed(
-                    seed, train, score_train, ga, config["network"]["initial_sigma"])
+                    seed, train, score_train, ga, config["network"]["initial_sigma"],
+                    n_hidden=config["network"].get("n_hidden", N_HIDDEN))
                 on_train = score_train(final, train_windows)
                 best = int(on_train.score.argmax())
                 champion = final[best:best + 1]

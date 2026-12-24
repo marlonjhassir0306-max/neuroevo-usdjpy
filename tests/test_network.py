@@ -9,12 +9,13 @@ import pytest
 from neuroevo.backtest import run_backtest
 from neuroevo.features import WARMUP, price_features
 from neuroevo.network import (
-    N_PARAMS, choose_position, forward, network_policy, random_population, split_genomes,
+    N_PARAMS, choose_position, forward, genome_size, network_policy, random_population,
+    split_genomes,
 )
 
 
-def population(size: int, seed: int = 0) -> np.ndarray:
-    return random_population(size, np.random.default_rng(seed))
+def population(size: int, seed: int = 0, n_hidden: int = 12) -> np.ndarray:
+    return random_population(size, np.random.default_rng(seed), n_hidden=n_hidden)
 
 
 def make_candles(count: int, seed: int = 0) -> pd.DataFrame:
@@ -36,25 +37,28 @@ def simulate(genomes: np.ndarray, candles: pd.DataFrame):
     return run_backtest(window, network_policy(genomes, features), len(genomes))
 
 
-def plain_forward(genome: list[float], inputs: list[float]) -> list[float]:
+def plain_forward(genome: list[float], inputs: list[float], n_hidden: int) -> list[float]:
     """El mismo cálculo con bucles simples, leyendo el genoma en orden, como en Pine."""
     hidden = []
-    for h in range(12):
-        total = genome[192 + h]
+    for h in range(n_hidden):
+        total = genome[16 * n_hidden + h]
         for i in range(16):
             total += genome[h * 16 + i] * inputs[i]
         hidden.append(math.tanh(total))
     scores = []
     for o in range(3):
-        total = genome[240 + o]
-        for h in range(12):
-            total += genome[204 + o * 12 + h] * hidden[h]
+        total = genome[20 * n_hidden + o]
+        for h in range(n_hidden):
+            total += genome[17 * n_hidden + o * n_hidden + h] * hidden[h]
         scores.append(total)
     return scores
 
 
-def test_genome_has_243_numbers() -> None:
-    assert N_PARAMS == 16 * 12 + 12 + 12 * 3 + 3 == 243
+def test_genome_size() -> None:
+    assert N_PARAMS == genome_size(12) == 16 * 12 + 12 + 12 * 3 + 3 == 243
+    assert genome_size(4) == 16 * 4 + 4 + 4 * 3 + 3 == 83
+    with pytest.raises(ValueError, match="neurona"):
+        genome_size(0)
 
 
 def test_forward_by_hand() -> None:
@@ -73,11 +77,26 @@ def test_highest_score_wins() -> None:
     assert choose_position(scores).tolist() == [1, 0, -1]
 
 
-def test_matches_plain_loops() -> None:
-    genomes = population(20)
+@pytest.mark.parametrize("n_hidden", [1, 4, 12])
+def test_matches_plain_loops(n_hidden: int) -> None:
+    genomes = population(20, n_hidden=n_hidden)
     inputs = np.random.default_rng(1).normal(0, 1, (20, 16))
-    expected = [plain_forward(g, x) for g, x in zip(genomes.tolist(), inputs.tolist())]
+    expected = [plain_forward(g, x, n_hidden)
+                for g, x in zip(genomes.tolist(), inputs.tolist())]
     assert forward(split_genomes(genomes), inputs) == pytest.approx(np.array(expected))
+
+
+def test_small_network_equals_a_big_one_with_silent_neurons() -> None:
+    # Una red de 12 con 8 neuronas en cero decide lo mismo que la de 4.
+    small, big = population(6, n_hidden=4), np.zeros((6, 243))
+    layers = split_genomes(small)
+    big[:, :64] = small[:, :64]
+    big[:, 192:196] = layers.hidden_bias
+    for o in range(3):
+        big[:, 204 + 12 * o:208 + 12 * o] = layers.output_weights[:, o]
+    big[:, 240:] = layers.output_bias
+    candles = make_candles(WARMUP + 200)
+    assert (simulate(small, candles).position == simulate(big, candles).position).all()
 
 
 def test_batch_matches_each_network_alone() -> None:
@@ -119,8 +138,9 @@ def test_population_is_reproducible() -> None:
 
 
 def test_bad_inputs_are_rejected() -> None:
-    with pytest.raises(ValueError, match="243"):
-        split_genomes(np.zeros((2, 242)))
+    for size in (0, 3, 82, 242):
+        with pytest.raises(ValueError, match="20·H"):
+            split_genomes(np.zeros((2, size)))
     with pytest.raises(ValueError, match="pesos"):
         split_genomes(np.full((2, 243), np.nan))
     candles = make_candles(WARMUP + 10)

@@ -57,7 +57,9 @@ def test_same_seed_gives_the_same_training() -> None:
         first, history, photos = train_seed(5, market, score, ga, 0.3, snapshot_every=2)
         again, _, _ = train_seed(5, market, score, ga, 0.3)
         other, _, _ = train_seed(6, market, score, ga, 0.3)
+        small, _, _ = train_seed(5, market, score, ga, 0.3, n_hidden=4)
     assert (first == again).all()  # guardar fotos tampoco cambia el resultado
     assert (first != other).any()
+    assert first.shape == (8, 243) and small.shape == (8, 83)
     assert [row["generation"] for row in history] == [0, 1, 2]
     assert list(photos) == [0, 2]

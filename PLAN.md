@@ -2,8 +2,8 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.12 (resultado del ciclo 2: entrenar solo con datos recientes)
-- **Fecha:** 2026-12-23
+- **Versión:** 1.13 (resultado del ciclo 3: red de 4 neuronas; ciclos agotados)
+- **Fecha:** 2026-12-24
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
 ---
@@ -114,10 +114,10 @@ Dukascopy ──►  data.py ──► features.py ──► backtest.py ◄─�
 
 Analogía con el Hill Climb: allá las 14 entradas describían el terreno que venía; aquí describen el "terreno" de precios que acaba de pasar.
 
-### 6.2 Red
+### 6.2 Red (v1.13)
 
 - MLP 16 → 12 (tanh) → 3 (argmax: largo / fuera / corto).
-- ~243 parámetros (16·12 + 12 + 12·3 + 3).
+- 243 parámetros (16·12 + 12 + 12·3 + 3). El número de neuronas ocultas se configura con `n_hidden`; el ciclo 3 probó 4 (83 parámetros).
 - **Evaluación (v1.2):** en cada vela se evalúa toda la población a la vez con `np.einsum`, pero las velas se recorren **una por una, en orden**. Las entradas 15 y 16 (posición y PnL no realizado) dependen de las decisiones anteriores de cada red, así que no se pueden calcular todas las velas de golpe. Las entradas 1–14 dependen solo del precio y la hora, y sí se precalculan una sola vez para toda la serie.
 
 ### 6.3 Algoritmo genético (punto de partida) (v1.8)
@@ -236,10 +236,11 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 
 Si **no** se pasa: iterar como máximo 3 ciclos (features, fitness, H1 en lugar de M30), usando solo desarrollo y validación. Cada ciclo se registra, porque elegir varias veces sobre la misma validación la vuelve optimista.
 
-**Ciclos usados (v1.12): 2 de 3.**
+**Ciclos usados (v1.13): 3 de 3.**
 - **Ciclo 1:** H1 en lugar de M30 (EXP-004, 005 y 007). Su candidata supera a buy & hold por 0.3 puntos sin contar el swap, pero el walk-forward falla. Con swap (EXP-008), buy & hold gana 28.1 % y la candidata 23.4 %: **no pasa la Puerta 1**. El test sigue sellado.
 - **Ciclo 2:** entrenar solo con datos recientes, 2 años en lugar de 4 (EXP-009 y 010, walk-forward en H1 con los mismos exámenes). Los 2 años pierden en los 4 exámenes (nota media −2.9 % contra −1.0 %) y ningún grupo muestra habilidad. Termina **sin tocar la validación** y sin candidata nueva.
-- **Ciclo 3 (último):** por definir.
+- **Ciclo 3:** red de 4 neuronas ocultas en lugar de 12 (EXP-011, walk-forward en H1). Mejora la nota en los 4 exámenes (media −0.4 % contra −1.0 %), casi todo por operar menos y pagar menos costos. Sin habilidad después de costos: termina **sin tocar la validación** y sin candidata nueva.
+- **Ciclos agotados:** sigue la Fase 5.4 con una candidata ya existente.
 - **Por decidir antes de la Fase 5.4:** si el modelo final se reentrena con los datos más recientes antes de llevarlo a TradingView.
 
 **Confirmación en el test (Fase 5.4):** al pasar la puerta o agotar los 3 ciclos, se abre el test una sola vez con el modelo congelado y se miden los mismos criterios. El resultado es positivo solo si los cumple en validación **y** en test. No se itera después de ver el test.
@@ -295,6 +296,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-23 | Fase 5.3 — Control H1 y filtro R2 | ✅ | EXP-004 a 007. Walk-forward en H1 igual de malo que en M30 (nota −1.2 %, 0 de 4 años con habilidad). La candidata de H1 iguala a buy & hold en validación (+20.3 % contra +20.0 %, sin swap). R2 casi no influye. Puerta 1: M30 no pasa; H1 queda pendiente del swap |
 | 2026-12-23 | Fase 5.3 — Swap y Puerta 1 | ✅ | EXP-008. Ninguna candidata pasa: H1 +23.4 % y M30 +15.1 % contra +28.1 % de buy & hold. Sigue el ciclo 2 |
 | 2026-12-23 | Fase 5.3 — Ciclo 2, datos recientes | ✅ | EXP-009 (2 años) y EXP-010 (4 años). Con 2 años: mejor nota al entrenar (5.7 % contra 2.5 %) y peor en el examen (−2.9 % contra −1.0 %), sobreajuste. Sin habilidad en ningún grupo. Queda 1 ciclo |
+| 2026-12-24 | Fase 5.3 — Ciclo 3, red pequeña | ✅ | EXP-011, 4 neuronas (83 pesos). Nota del examen −0.4 % contra −1.0 % con 12 neuronas. Antes de costos ambas tienen la misma habilidad (+1.8 % y +1.7 % por año); la pequeña paga 2.7 % de costos y la grande 4.1 %. Se agotan los 3 ciclos |
 
 ---
 
@@ -332,3 +334,5 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-23 | Puerta 1 tras el ciclo 1: no se pasa | Ambas candidatas cumplen todos los criterios menos superar a buy & hold |
 | 2026-12-23 | v1.12: el swap entra en la nota y en la marea | Los intereses cambian qué conviene hacer: la red debe entrenarse con lo mismo con lo que se la evalúa |
 | 2026-12-23 | v1.12: se sigue entrenando con 4 años, no con 2 | Pierden en los 4 exámenes, por 1.9 ± 0.5 puntos de nota. El experimento mezcla cantidad y antigüedad de los datos: no prueba que los datos viejos sean tan útiles como los nuevos |
+| 2026-12-24 | v1.13: número de neuronas configurable y ciclo 3 con 4 | EXP-009 y 010 muestran sobreajuste, y con menos pesos es más difícil memorizar |
+| 2026-12-24 | v1.13: la red pequeña no pasa a validación | Cumple el criterio de mejorar los exámenes (+0.59 ± 0.19 puntos), pero no el de habilidad, y ambos se fijaron antes de correr |

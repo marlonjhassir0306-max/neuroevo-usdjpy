@@ -9,7 +9,7 @@ from neuroevo.data import AGGREGATED_MINUTES, load_candles
 from neuroevo.features import price_features
 from neuroevo.fitness import Market, ParallelFitness, sample_windows
 from neuroevo.ga import GAConfig, elite_indices, evolve
-from neuroevo.network import random_population
+from neuroevo.network import N_HIDDEN, random_population
 from neuroevo.rules import SessionRules, execution_mask
 from neuroevo.swap import load_rate_gap, swap_per_candle
 
@@ -49,6 +49,7 @@ def train_seed(
     sigma: float,
     first: int = 0,
     snapshot_every: int | None = None,
+    n_hidden: int = N_HIDDEN,
 ) -> tuple[np.ndarray, list[dict], dict[int, np.ndarray]]:
     """Un entrenamiento: población final, historial y fotos de la élite.
 
@@ -81,7 +82,7 @@ def train_seed(
         if snapshot_every and (generation % snapshot_every == 0 or is_last):
             snapshots[generation] = genomes[elite]
 
-    genomes = random_population(ga.population, start_rng, sigma)
+    genomes = random_population(ga.population, start_rng, sigma, n_hidden)
     return evolve(genomes, evaluate, ga, ga_rng, observe), history, snapshots
 
 

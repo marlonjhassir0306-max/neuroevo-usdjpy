@@ -1,9 +1,11 @@
-"""Red neuronal pequeña en NumPy: 16 entradas → 12 tanh → 3 salidas (PLAN.md §6.2).
+"""Red neuronal pequeña en NumPy: 16 entradas → H tanh → 3 salidas (PLAN.md §6.2).
 
-Una población es una matriz (redes, 243): cada fila es el genoma de una red, con
+Una población es una matriz (redes, pesos): cada fila es el genoma de una red, con
 los pesos en este orden, el mismo que recibirá Pine:
-    192 pesos entrada → oculta (neurona por neurona), 12 sesgos ocultos,
-     36 pesos oculta → salida (salida por salida),     3 sesgos de salida.
+    16·H pesos entrada → oculta (neurona por neurona), H sesgos ocultos,
+     3·H pesos oculta → salida (salida por salida),    3 sesgos de salida.
+
+Son 20·H + 3 números: 243 con H = 12 y 83 con H = 4. H se deduce de ese largo.
 """
 
 from typing import NamedTuple
@@ -13,43 +15,58 @@ import numpy as np
 from neuroevo.backtest import Decide
 from neuroevo.features import N_INPUTS, PRICE_INPUTS, PriceFeatures, state_features
 
-N_HIDDEN = 12
+N_HIDDEN = 12  # por defecto
 N_OUTPUTS = 3  # puntajes de largo, fuera y corto, en ese orden
-N_PARAMS = N_HIDDEN * N_INPUTS + N_HIDDEN + N_OUTPUTS * N_HIDDEN + N_OUTPUTS
 
 # Con 16 entradas de tamaño ~1, la suma de cada neurona varía cerca de
 # 0.3 · √16 = 1.2: la zona donde tanh responde sin saturarse.
 INITIAL_SIGMA = 0.3
 
 
+def genome_size(n_hidden: int) -> int:
+    """Cuántos números tiene una red con `n_hidden` neuronas ocultas."""
+    if n_hidden < 1:
+        raise ValueError("La red necesita al menos una neurona oculta")
+    return n_hidden * (N_INPUTS + 1 + N_OUTPUTS) + N_OUTPUTS
+
+
+N_PARAMS = genome_size(N_HIDDEN)
+
+
 class Layers(NamedTuple):
     """Genomas de N redes, separados por capa."""
 
-    hidden_weights: np.ndarray  # (N, 12, 16)
-    hidden_bias: np.ndarray  # (N, 12)
-    output_weights: np.ndarray  # (N, 3, 12)
+    hidden_weights: np.ndarray  # (N, H, 16)
+    hidden_bias: np.ndarray  # (N, H)
+    output_weights: np.ndarray  # (N, 3, H)
     output_bias: np.ndarray  # (N, 3)
 
 
 def random_population(
-    size: int, rng: np.random.Generator, sigma: float = INITIAL_SIGMA
+    size: int,
+    rng: np.random.Generator,
+    sigma: float = INITIAL_SIGMA,
+    n_hidden: int = N_HIDDEN,
 ) -> np.ndarray:
-    """Genomas al azar, (size, 243), con pesos gaussianos."""
-    return rng.normal(0.0, sigma, (size, N_PARAMS))
+    """Genomas al azar, (size, pesos), con pesos gaussianos."""
+    return rng.normal(0.0, sigma, (size, genome_size(n_hidden)))
 
 
 def split_genomes(genomes: np.ndarray) -> Layers:
     """Separa cada genoma en los pesos y sesgos de sus dos capas."""
-    if genomes.ndim != 2 or genomes.shape[1] != N_PARAMS:
-        raise ValueError(f"Se esperaba (redes, {N_PARAMS}) y llegó {genomes.shape}")
+    if genomes.ndim != 2:
+        raise ValueError(f"Se esperaba (redes, pesos) y llegó {genomes.shape}")
+    n_hidden = (genomes.shape[1] - N_OUTPUTS) // (N_INPUTS + 1 + N_OUTPUTS)
+    if genomes.shape[1] != genome_size(max(n_hidden, 1)):
+        raise ValueError(f"Ninguna red tiene {genomes.shape[1]} pesos: deben ser 20·H + 3")
     if not np.isfinite(genomes).all():
         raise ValueError("Hay pesos sin valor o infinitos")
-    ends = np.cumsum([N_HIDDEN * N_INPUTS, N_HIDDEN, N_OUTPUTS * N_HIDDEN])
+    ends = np.cumsum([n_hidden * N_INPUTS, n_hidden, N_OUTPUTS * n_hidden])
     hidden_weights, hidden_bias, output_weights, output_bias = np.split(genomes, ends, axis=1)
     return Layers(
-        hidden_weights.reshape(-1, N_HIDDEN, N_INPUTS),
+        hidden_weights.reshape(-1, n_hidden, N_INPUTS),
         hidden_bias,
-        output_weights.reshape(-1, N_OUTPUTS, N_HIDDEN),
+        output_weights.reshape(-1, N_OUTPUTS, n_hidden),
         output_bias,
     )
 
