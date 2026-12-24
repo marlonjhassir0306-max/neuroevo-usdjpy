@@ -1,0 +1,133 @@
+//@version=6
+// Archivo generado por scripts/export_pine.py: no editar a mano.
+// Red: EXP-004, semilla 1, 16 entradas, 12 neuronas ocultas y 3 salidas.
+// Proyecto de aprendizaje: solo Strategy Tester y cuentas demo, nunca dinero real.
+// No incluye el filtro de spread (R2) ni los intereses nocturnos.
+strategy("Neuroevolución USD/JPY", overlay = true, initial_capital = 1000,
+     currency = currency.USD, default_qty_type = strategy.fixed,
+     default_qty_value = 1000, pyramiding = 0, slippage = 6,
+     commission_value = 0, margin_long = 50,
+     margin_short = 50, calc_on_every_tick = false,
+     process_orders_on_close = false)
+
+const string NY = "America/New_York"
+const float PIP = 0.01
+const float HALF_SPREAD = 0.3  // pips, fijo
+
+if barstate.isfirst
+    if timeframe.period != "60"
+        runtime.error("Usa este script en velas de 60 minutos")
+    if syminfo.basecurrency != "USD" or syminfo.currency != "JPY"
+        runtime.error("Usa este script en USD/JPY")
+    if math.abs(syminfo.mintick - 0.001) > 0.0000001
+        runtime.error("Este símbolo no cotiza en pasos de 0.001: el costo sería otro")
+
+// --- Pesos: una fila por neurona, con el sesgo al final ---
+var matrix<float> hiddenLayer = matrix.new<float>(0, 17)
+var matrix<float> outputLayer = matrix.new<float>(0, 13)
+if barstate.isfirst
+    matrix.add_row(hiddenLayer, 0, array.from(0.38395727543716995, 0.2844460547322249, -0.4900170354367357, 0.8700082866740558, 0.289045020077116, -1.2921371844504996, -1.0026935787752516, 0.6394177165087017, -1.0024505287584005, 1.4737365263988371, 0.11682899440146417, 1.1916726268732547, 0.9844737106125712, 0.547193205360587, 0.8848030467819439, 0.6586960585731357, -0.26643739721511983))
+    matrix.add_row(hiddenLayer, 1, array.from(0.07815264585435733, -0.643094283547359, -0.1963169579477392, -0.20016654025437874, -0.0797104957015817, 0.1162209441932232, -0.014742575760503134, -0.14634259981131664, 1.0523312679275927, -0.9852413696020881, -1.3568313291661, 0.8703358079338942, 1.9078377713842094, -1.8589113068096619, 1.108181863316734, -0.5146171875749482, 1.9147403832964118))
+    matrix.add_row(hiddenLayer, 2, array.from(0.1181577794407205, -1.5213315994773835, -1.9012703757843445, -1.1473833873619326, -0.2806119328003325, 0.4359205502994134, 1.0907241073304648, 0.5422468961208573, 1.0163211837257389, -2.1320693946699754, 0.6349892071004732, 0.17847148975558214, -0.3059678670603291, -1.4530460056483296, -0.2773088928354613, -0.4509808056890549, -0.20765107150484788))
+    matrix.add_row(hiddenLayer, 3, array.from(0.2802525964690661, -0.9863006570739381, -0.3799689106487382, 1.0943316195424213, 0.7610471274093512, 0.9607488417401929, 0.5798447128902054, -0.44135431516567253, -0.31432107115152497, -0.44798727266054145, -1.171806292932493, 0.21680259551618025, 0.7642119707162042, 1.6120431671565558, 1.455380005135661, -1.555328383745378, -0.3887934201035146))
+    matrix.add_row(hiddenLayer, 4, array.from(1.7041384902698495, -0.8396962785387939, 1.2607053698000112, 0.8960588483507227, -0.9714125998529995, 1.0651974750893352, 0.5380944477950317, 0.04221501098187611, 0.5534899704084131, 0.9453949453079041, -1.7778373508082332, 0.23652690103732527, 0.3514637764768905, -0.41350310008186486, -1.9785076066620453, 0.5814433399912333, -0.010940033637705415))
+    matrix.add_row(hiddenLayer, 5, array.from(-1.4064581928457371, 0.6505308377807668, 1.5858617443231722, 0.6935845438370091, 0.2457543452794088, -0.3452075394336273, -0.6325437959941956, 0.3115766218357794, 0.05113294374088852, 0.3255508775204381, 0.08428645335636922, 1.2804110813335967, -0.4901253142536951, 0.9535826595787807, -1.2864827912072752, -0.06903176152924406, 0.6070080497334005))
+    matrix.add_row(hiddenLayer, 6, array.from(-0.8734786373808643, 0.29272575974814313, -1.3504403159326166, -1.3773764202366345, -1.0696054517999865, 1.3008084819506407, 0.6197844925172188, -0.6785937390481164, 3.136292870082269, 0.25683188083894576, 0.5465756954067319, 0.16790046893784621, 0.07007414428468993, 0.36545269466698455, 1.43867782004302, -0.5772899982329269, 2.0428087275747115))
+    matrix.add_row(hiddenLayer, 7, array.from(1.1630318051790658, -1.2167188073791002, -0.30791470896840856, -1.009143424043483, 1.3549665926472045, 0.09692020184852002, -0.4290069495602937, -0.8642371926894536, 1.7871108301094936, -0.15052198543225426, -0.30163769674912405, 1.6231080587735822, 0.15836471082510742, 1.0584659058793244, -0.37498900350132836, -0.34319727100721475, 0.012661754414949142))
+    matrix.add_row(hiddenLayer, 8, array.from(0.3330807813245135, -0.6630492861071161, -0.1860130384932251, 1.0975766893847219, 0.15833673703658405, 0.7661104167616548, -1.352734246254576, -0.7561408971242295, -1.5762618134452655, 0.5501013503868338, -0.8548102467436638, -0.577848017042842, 1.3097161054665072, -1.128453943711031, 0.19994749979379553, 0.4087791309163138, 0.6740661498129215))
+    matrix.add_row(hiddenLayer, 9, array.from(1.0264129921346195, 0.7349387835434973, -1.1492168754691425, -0.45989317824507564, -0.9914908842667431, 0.1032731976244465, -2.9181689196941836, 0.016332610957212064, -0.9287008990626929, -0.3471765152480273, -0.5711508741338678, -0.07758882368603179, -0.018535286911385424, 1.2505411424997233, 0.5664479770761556, -0.896944886250891, -1.1139722013563134))
+    matrix.add_row(hiddenLayer, 10, array.from(0.697165213043228, -0.7930219399761255, -0.049692681057433824, 0.09083914829752598, -0.12617017595472993, -2.300140789538127, 0.30040004065982934, 2.0950661249211735, -0.234417386340366, -0.9658716712494886, -1.0368486936604333, -0.6794603417608922, -0.08020400273675651, -1.1456348268194005, 0.6843870679393506, -0.5847180299349886, -1.6168970371760525))
+    matrix.add_row(hiddenLayer, 11, array.from(-1.020301159839449, -1.3481663208863268, 1.120284601434491, -0.33303049739698476, -0.4831670192723035, -0.09862523879394083, -0.7933230919574764, 0.4744727343920721, 1.5027316880736468, 1.2823920921215575, 1.724482873956749, 1.2789828609023044, -0.2871510352546376, -0.044421159498257125, 0.9686883518034841, -0.5336691244517522, -0.6008024613799934))
+    matrix.add_row(outputLayer, 0, array.from(0.45686787243786114, 1.341295804459202, 0.9339318938293295, 2.1198381586338795, -2.2242510151464305, 0.028623360729074496, 1.5396780033675774, -0.5167202426308215, 0.4732369402653398, 0.12262840819528417, 0.5004281823057671, 1.6044308641884801, 2.4740397213475687))
+    matrix.add_row(outputLayer, 1, array.from(-0.7757179202025658, 1.323392177975998, -0.004222656695211318, 2.943193540897185, 0.2859220333974407, 1.2243727654496965, -1.5744091684659034, -1.1134753744299681, 0.2916914863212535, -0.47439248367559306, -0.29352650656032575, -0.5368087158234754, 0.01386017466682627))
+    matrix.add_row(outputLayer, 2, array.from(-0.030048932656365074, -1.5933634659460525, 0.6455284839965323, -1.024944414291066, -0.2812415069395809, 0.44644067424936806, 0.03186065203094118, -0.26807485384805163, 1.271656503631577, -1.6582438452442996, -0.14278177186149416, -0.5794750823148228, 1.6333033057443913))
+
+clip(float x) => math.max(-5.0, math.min(5.0, x))
+tanh(float x) => 1.0 - 2.0 / (1.0 + math.exp(2.0 * x))
+
+// --- Entradas 1 a 14: precio y hora ---
+float range1 = ta.tr(true)
+float atr = ta.rma(range1, 14)
+float atrSlow = ta.rma(range1, 100)
+float move = nz(close - close[1])
+float up = ta.rma(math.max(move, 0.0), 14)
+float down = ta.rma(math.max(-move, 0.0), 14)
+float ema20 = ta.ema(close, 20)
+float ema50 = ta.ema(close, 50)
+// La hora es la del cierre de la vela, en Nueva York: el momento en que se decide.
+int nextClock = hour(time_close, NY) * 60 + minute(time_close, NY)
+float angle = 2.0 * math.pi * nextClock / 1440.0
+
+float x1 = clip((close[0] - close[1]) / atr * 1.5)
+float x2 = clip((close[1] - close[2]) / atr * 1.5)
+float x3 = clip((close[2] - close[3]) / atr * 1.5)
+float x4 = clip((close[3] - close[4]) / atr * 1.5)
+float x5 = clip((close[4] - close[5]) / atr * 1.5)
+float x6 = clip((close[5] - close[6]) / atr * 1.5)
+float x7 = clip((close[6] - close[7]) / atr * 1.5)
+float x8 = clip((close[7] - close[8]) / atr * 1.5)
+float x9 = clip((close - ema20) / atr * 0.6666666666666666)
+float x10 = clip((close - ema50) / atr * 0.4)
+float x11 = clip((atr / atrSlow - 1.0) * 5.0)
+float x12 = up + down > 0 ? clip((up - down) / (up + down) * 4.0) : 0.0
+float x13 = math.sin(angle)
+float x14 = math.cos(angle)
+
+// --- Entradas 15 y 16: la propia posición ---
+int side = strategy.position_size > 0 ? 1 : strategy.position_size < 0 ? -1 : 0
+float openPips = side == 0 ? 0.0 :
+     side * (close - strategy.position_avg_price) / PIP - HALF_SPREAD
+float x15 = side
+float x16 = clip(openPips / (atr / PIP) * 0.3333333333333333)
+
+// --- Red ---
+bool ready = bar_index >= 700  // calentamiento de los indicadores
+float scoreLong = na
+float scoreFlat = na
+float scoreShort = na
+if ready
+    array<float> hidden = matrix.mult(hiddenLayer, array.from(x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, 1.0))
+    for i = 0 to array.size(hidden) - 1
+        array.set(hidden, i, tanh(array.get(hidden, i)))
+    array.push(hidden, 1.0)
+    array<float> scores = matrix.mult(outputLayer, hidden)
+    scoreLong := array.get(scores, 0)
+    scoreFlat := array.get(scores, 1)
+    scoreShort := array.get(scores, 2)
+int decision = not ready ? 0 :
+     scoreLong >= scoreFlat and scoreLong >= scoreShort ? 1 :
+     scoreFlat >= scoreShort ? 0 : -1
+
+// --- Reglas: se evalúan a la hora en que se ejecutaría la orden ---
+bool entryBlocked = nextClock >= 1005 and nextClock < 1095  // R1
+bool mustClose = dayofweek(time_close, NY) == dayofweek.friday and nextClock + 60 >= 990  // R3
+int target = mustClose or (entryBlocked and decision != side) ? 0 : decision
+
+// La orden se llena en la apertura de la vela siguiente.
+if barstate.isconfirmed and target != side
+    if target == 0
+        strategy.close_all()
+    else
+        strategy.entry(target > 0 ? "Largo" : "Corto", target > 0 ? strategy.long : strategy.short)
+
+// --- Para la prueba de paridad: visibles en la ventana de datos ---
+plot(x1, "01 change_0", display = display.data_window)
+plot(x2, "02 change_1", display = display.data_window)
+plot(x3, "03 change_2", display = display.data_window)
+plot(x4, "04 change_3", display = display.data_window)
+plot(x5, "05 change_4", display = display.data_window)
+plot(x6, "06 change_5", display = display.data_window)
+plot(x7, "07 change_6", display = display.data_window)
+plot(x8, "08 change_7", display = display.data_window)
+plot(x9, "09 ema20_distance", display = display.data_window)
+plot(x10, "10 ema50_distance", display = display.data_window)
+plot(x11, "11 atr_ratio", display = display.data_window)
+plot(x12, "12 rsi", display = display.data_window)
+plot(x13, "13 hour_sin", display = display.data_window)
+plot(x14, "14 hour_cos", display = display.data_window)
+plot(x15, "15 position", display = display.data_window)
+plot(x16, "16 open_profit", display = display.data_window)
+plot(scoreLong, "puntaje largo", display = display.data_window)
+plot(scoreFlat, "puntaje fuera", display = display.data_window)
+plot(scoreShort, "puntaje corto", display = display.data_window)
+plot(decision, "decisión de la red", display = display.data_window)

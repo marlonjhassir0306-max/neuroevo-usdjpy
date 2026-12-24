@@ -1,0 +1,34 @@
+{
+  "cases": {
+    "original": {
+      "same_position": 1.0,
+      "net_return_without_swap": 0.203248,
+      "trades": 925
+    },
+    "without_r2": {
+      "same_position": 0.996954,
+      "net_return_without_swap": 0.192441,
+      "trades": 928
+    },
+    "fixed_spread": {
+      "same_position": 0.99984,
+      "net_return_without_swap": 0.199934,
+      "trades": 925
+    },
+    "close_time_rules": {
+      "same_position": 1.0,
+      "net_return_without_swap": 0.203248,
+      "trades": 925
+    },
+    "pine_twin": {
+      "same_position": 0.996794,
+      "net_return_without_swap": 0.19297,
+      "trades": 928
+    }
+  },
+  "candles_to_forget_the_start": {
+    "median": 2.0,
+    "p95": 34.04999999999998,
+    "max": 66
+  }
+}

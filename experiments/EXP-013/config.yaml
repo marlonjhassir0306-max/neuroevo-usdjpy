@@ -1,0 +1,11 @@
+# EXP-013: el "gemelo" de Pine en validación (PLAN.md §7, Fase 6.1).
+experiment: EXP-013
+pine: configs/pine.yaml  # la red y los costos fijos que usa el script
+pair: USDJPY
+original_rules: experiments/EXP-004/session_rules.yaml  # las de su validación (R2 con k = 3)
+
+costs:  # del simulador original, por lado, en pips; el spread sale de los datos
+  slippage_pips: 0.2
+  commission_pips: 0.0
+
+late_starts: 200  # cuántas veces se arranca sin posición, en momentos repartidos
