@@ -1,0 +1,60 @@
+{
+  "commit": "f66c1414286469d23c4cdb4bd0f18c5f58f81e40",
+  "partition": "test",
+  "period": [
+    "2025-01-01",
+    "2026-11-30"
+  ],
+  "market_return": 0.014855,
+  "carry": 0.062644,
+  "candidate": {
+    "net_return": 0.103985,
+    "sharpe": 0.628644,
+    "sharpe_error": 0.711633,
+    "max_drawdown": 0.11966,
+    "trades": 841.0,
+    "win_rate": 0.495838,
+    "profit_factor": 1.085846,
+    "exposure": 0.906177,
+    "tide": 0.04851,
+    "skill": 0.055476
+  },
+  "buy_and_hold": {
+    "net_return": 0.058151,
+    "sharpe": 0.343665,
+    "sharpe_error": 0.711437,
+    "max_drawdown": 0.110487,
+    "trades": 1.0,
+    "win_rate": 1.0,
+    "profit_factor": null,
+    "exposure": 0.999916,
+    "tide": 0.077499,
+    "skill": -0.019349
+  },
+  "ema_cross": {
+    "net_return": -0.057185,
+    "sharpe": -0.354103,
+    "sharpe_error": 0.711442,
+    "max_drawdown": 0.115662,
+    "trades": 328.0,
+    "win_rate": 0.338415,
+    "profit_factor": 0.930725,
+    "exposure": 0.972894,
+    "tide": 0.008644,
+    "skill": -0.06583
+  },
+  "random_networks": {
+    "median": -0.22661,
+    "p95": -0.06498,
+    "candidate_percentile": 100.0
+  },
+  "gate": {
+    "net_return_positive": true,
+    "sharpe": true,
+    "beats_buy_and_hold": true,
+    "beats_ema_cross": true,
+    "beats_random_p95": true,
+    "enough_trades": true,
+    "passes": true
+  }
+}

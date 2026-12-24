@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.14 (protocolo de la evaluación final, escrito antes de abrir el test)
+- **Versión:** 1.15 (resultado del test sellado; fin de la Fase 5)
 - **Fecha:** 2026-12-24
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -246,6 +246,8 @@ Si **no** se pasa: iterar como máximo 3 ciclos (features, fitness, H1 en lugar 
 
 **Confirmación en el test (Fase 5.4):** al pasar la puerta o agotar los 3 ciclos, se abre el test una sola vez con el modelo congelado y se miden los mismos criterios. El resultado es positivo solo si los cumple en validación **y** en test. No se itera después de ver el test.
 
+**Resultado del test (v1.15, EXP-012):** la candidata gana 10.4 % contra 5.8 % de buy & hold y cumple los 6 criterios en el test. Como en validación no los cumplió, el resultado **no es positivo**. La ventaja es menor que el error de medida (+4.6 ± 11.6 puntos). Ver `experiments/REPORTE_FASE5.md`. El test ya no se vuelve a usar.
+
 Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6–8 como ejercicio de ingeniería**, con expectativas explícitas.
 
 **Experimento de control H1:** mismo pipeline en velas de 1 hora. En M15 y M30 el movimiento promedio por vela es pequeño comparado con el spread, así que los costos pesan más. H1 sirve para medir cuánto de lo que se gana o pierde viene de la temporalidad.
@@ -298,6 +300,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-23 | Fase 5.3 — Swap y Puerta 1 | ✅ | EXP-008. Ninguna candidata pasa: H1 +23.4 % y M30 +15.1 % contra +28.1 % de buy & hold. Sigue el ciclo 2 |
 | 2026-12-23 | Fase 5.3 — Ciclo 2, datos recientes | ✅ | EXP-009 (2 años) y EXP-010 (4 años). Con 2 años: mejor nota al entrenar (5.7 % contra 2.5 %) y peor en el examen (−2.9 % contra −1.0 %), sobreajuste. Sin habilidad en ningún grupo. Queda 1 ciclo |
 | 2026-12-24 | Fase 5.3 — Ciclo 3, red pequeña | ✅ | EXP-011, 4 neuronas (83 pesos). Nota del examen −0.4 % contra −1.0 % con 12 neuronas. Antes de costos ambas tienen la misma habilidad (+1.8 % y +1.7 % por año); la pequeña paga 2.7 % de costos y la grande 4.1 %. Se agotan los 3 ciclos |
+| 2026-12-24 | Fase 5.4 — Test sellado y reporte | ✅ | EXP-012: +10.4 % (Sharpe 0.63 ± 0.71) contra +5.8 % de buy & hold. Cumple los criterios en el test, pero no los cumplió en validación: el resultado no es positivo. Fin de la Fase 5 |
 
 ---
 
@@ -339,3 +342,4 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-24 | v1.13: la red pequeña no pasa a validación | Cumple el criterio de mejorar los exámenes (+0.59 ± 0.19 puntos), pero no el de habilidad, y ambos se fijaron antes de correr |
 | 2026-12-24 | v1.14: el test examina la candidata de H1 sin reentrenar | Fue la mejor en validación. Reentrenada sería otra red, que nunca pasó por validación |
 | 2026-12-24 | v1.14: la candidata conserva R2 con k = 3, leído de la copia de EXP-004 | Son las reglas con las que se validó. Es una excepción a leer siempre `configs/session_rules.yaml`, solo para esta evaluación |
+| 2026-12-24 | v1.15: el resultado no se declara positivo, aunque el test pasa | La regla de cumplir en validación y en test se fijó antes. Cambiarla después de ver el número sería elegir la suerte |

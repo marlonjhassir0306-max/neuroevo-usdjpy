@@ -21,3 +21,24 @@
 **Tasas de interés:** si FRED aún no publica el último mes de Japón, se usa el último valor disponible.
 
 **Ensayo:** `rehearsal/` es la misma evaluación en validación. Repite exactamente los 23 números de EXP-008.
+
+---
+
+## Resultado (test abierto el 2026-12-24 con el commit `f66c141`)
+
+| 2025-01 → 2026-11 | Retorno | Sharpe (± 0.71) | Caída máxima | Operaciones |
+|---|---|---|---|---|
+| **Candidata** | **+10.4 %** | **0.63** | 12.0 % | 841 |
+| Buy & hold | +5.8 % | 0.34 | 11.0 % | 1 |
+| Cruce EMA 20/50 | −5.7 % | −0.35 | 11.6 % | 328 |
+| 1000 redes al azar, percentil 95 | −6.5 % | — | — | — |
+
+Cumple los 6 criterios. De su +10.4 %, 4.9 puntos son marea y 5.5 habilidad.
+
+**Conclusión:** en el test pasa, pero en validación no pasó, así que con la regla del plan el resultado **no es positivo**. Es mejor de lo que predije: el retorno cae dentro del margen (0 ± 14 %), pero esperaba que no cumpliera todos los criterios.
+
+**Qué tan sólido es** (calculado después de abrir, solo con `daily.csv` y `trades.csv`):
+- La ventaja sobre buy & hold es de +4.6 ± 11.6 puntos: menos de medio error.
+- La habilidad de validación y test suma +11.5 puntos en 3.9 años, con un error de ±15: menos de un error.
+- Las 10 mejores operaciones de 841 suman +15.9 puntos. Sin ellas, el retorno sería −5.5 % (las 10 peores restan 15.7).
+- Casi todo lo ganado llegó en 2025 (+9.0 %); 2026 suma +1.4 %.

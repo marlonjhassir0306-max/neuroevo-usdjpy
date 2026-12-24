@@ -1,0 +1,22 @@
+# EXP-012: evaluación final en el test sellado (PLAN.md §7, Fase 5.4).
+# Escrito y subido a GitHub ANTES de abrir el test. No se cambia después.
+experiment: EXP-012
+candidate: {source: EXP-004, seed: 1}  # elegida en validación; no se reentrena
+pair: USDJPY
+timeframe: H1
+session_rules: experiments/EXP-004/session_rules.yaml  # las de su validación (R2 con k = 3)
+rehearsal_reference: EXP-008  # el ensayo con validación debe repetir estos números
+seed: 42  # la misma de EXP-007 y EXP-008: mismas redes al azar
+random_networks: {count: 1000, initial_sigma: 0.3}
+workers: 4  # no cambia el resultado
+
+swap:
+  broker_fee: 0.01  # anual, por lado
+
+costs:  # por lado, en pips; el spread sale de los datos
+  slippage_pips: 0.2
+  commission_pips: 0.0
+
+gate:  # los criterios de la Puerta 1: se exigen todos
+  min_sharpe: 0.5
+  min_trades: 100
