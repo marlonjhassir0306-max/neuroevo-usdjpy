@@ -1,0 +1,8 @@
+# Prueba de paridad con TradingView (PLAN.md §7, Fase 6). Genera pine/neuroevo_paridad.pine.
+# El mes es del test ya abierto: solo se comparan decisiones, no se mide ninguna ganancia.
+pine: configs/pine.yaml  # la red, los costos y las reglas
+pair: USDJPY
+partition: test
+start: "2026-11-01"  # UTC, incluido
+end: "2026-12-01"  # UTC, excluido
+output: pine/neuroevo_paridad.pine

@@ -13,7 +13,8 @@ Neuroevolución (algoritmo genético, sin backpropagation) de una red neuronal p
 - **Fase 3 (entradas y red), terminada.**
 - **Fase 4 (algoritmo genético), terminada:** ver el [primer entrenamiento](experiments/EXP-001/notes.md), que muestra sobreajuste.
 - **Fase 5 (evaluación honesta), terminada:** ver el [reporte](experiments/REPORTE_FASE5.md). En el test sellado la red elegida ganó 10.4 % contra 5.8 % de buy & hold, pero en validación no lo superó y la ventaja es menor que el error de medida: no queda demostrada la habilidad. En el camino, el [walk-forward](experiments/EXP-002/notes.md) no muestra indicios de habilidad, y la [prueba contra el azar](experiments/EXP-003/notes.md) tampoco. En velas de 1 hora una candidata [iguala a buy & hold](experiments/EXP-004/notes.md) en validación, pero el [walk-forward](experiments/EXP-005/notes.md) también falla y, al contar los [intereses nocturnos](experiments/EXP-008/notes.md), queda por debajo. Entrenar [solo con datos recientes](experiments/EXP-009/notes.md) empeora los exámenes: más sobreajuste. Una [red más pequeña](experiments/EXP-011/notes.md) pierde menos porque opera menos, pero tampoco muestra habilidad.
-- **Fase 6 (exportación a Pine Script), en curso:** el [script generado](pine/neuroevo_usdjpy.pine) coincide con Python en el [99.7 % de las velas simuladas](experiments/EXP-013/notes.md); falta compararlo en TradingView.
+- **Fase 6 (exportación a Pine Script), terminada:** el [script generado](pine/neuroevo_usdjpy.pine) toma en TradingView la misma posición que Python en el [97.2 % de las velas](experiments/EXP-014/notes.md) de noviembre de 2026.
+- **Fase 7 (validación en TradingView), por empezar.**
 
 El plan completo y el registro de progreso están en [PLAN.md](PLAN.md).
 

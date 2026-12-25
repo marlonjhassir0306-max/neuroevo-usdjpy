@@ -2,8 +2,8 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.16 (exportación a Pine Script)
-- **Fecha:** 2026-12-24
+- **Versión:** 1.17 (prueba de paridad con TradingView)
+- **Fecha:** 2026-12-25
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
 ---
@@ -212,7 +212,7 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 - **Conceptos:** Pine Script v6 (`strategy()`, `ta.*`, arrays y matrices), cálculo en cada vela, diferencias entre feeds de datos.
 - **Entregables:** `export_pine.py`, que genera `pine/neuroevo_usdjpy.pine` con los pesos como literales, las features recalculadas con `ta.*` y las reglas R1 y R3 leídas de `session_rules.yaml` (zona horaria `America/New_York`). R2 no se puede portar a Pine: en el Strategy Tester se compensa con deslizamiento.
 - **Detalles (v1.16):** se exporta la candidata de H1. Costo fijo de 0.6 pips por lado (medido en validación) y margen del 50 %: con el 100 % por defecto, Pine v6 dejaría de operar tras una pérdida mínima. El script no incluye swap. La cuenta de TradingView es gratis: unas 5000 velas de historia (10 meses en H1).
-- **Prueba de paridad:** graficar en Pine las features y las salidas de la red y compararlas con Python en las mismas fechas (exportando los datos del gráfico si el plan lo permite, o por muestreo con la ventana de datos). Tolerancia pequeña, porque los feeds de TradingView y Dukascopy no son idénticos.
+- **Prueba de paridad (v1.17):** `pine/neuroevo_paridad.pine` lleva dentro las respuestas de Python para noviembre de 2026, y TradingView muestra la comparación en una tabla, sin exportar datos. Criterios: error de la red < 0.000001 con las mismas entradas; error de las entradas de hora < 0.001; diferencia mediana de cada entrada de precio < 0.05; misma posición en ≥ 90 % de las velas. Los dos últimos dejan margen porque los precios de TradingView y Dukascopy no son idénticos.
 - **Terminado cuando:** la paridad pasa en al menos 200 velas de muestra.
 
 ### Fase 7 — Validación en TradingView (Ruta A)
@@ -247,7 +247,7 @@ Si **no** se pasa: iterar como máximo 3 ciclos (features, fitness, H1 en lugar 
 
 **Confirmación en el test (Fase 5.4):** al pasar la puerta o agotar los 3 ciclos, se abre el test una sola vez con el modelo congelado y se miden los mismos criterios. El resultado es positivo solo si los cumple en validación **y** en test. No se itera después de ver el test.
 
-**Resultado del test (v1.15, EXP-012):** la candidata gana 10.4 % contra 5.8 % de buy & hold y cumple los 6 criterios en el test. Como en validación no los cumplió, el resultado **no es positivo**. La ventaja es menor que el error de medida (+4.6 ± 11.6 puntos). Ver `experiments/REPORTE_FASE5.md`. El test ya no se vuelve a usar.
+**Resultado del test (v1.15, EXP-012):** la candidata gana 10.4 % contra 5.8 % de buy & hold y cumple los 6 criterios en el test. Como en validación no los cumplió, el resultado **no es positivo**. La ventaja es menor que el error de medida (+4.6 ± 11.6 puntos). Ver `experiments/REPORTE_FASE5.md`. El test ya no se vuelve a usar para medir resultados; noviembre de 2026 se usa solo para comparar decisiones en la prueba de paridad (v1.17).
 
 Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6–8 como ejercicio de ingeniería**, con expectativas explícitas.
 
@@ -303,6 +303,7 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-24 | Fase 5.3 — Ciclo 3, red pequeña | ✅ | EXP-011, 4 neuronas (83 pesos). Nota del examen −0.4 % contra −1.0 % con 12 neuronas. Antes de costos ambas tienen la misma habilidad (+1.8 % y +1.7 % por año); la pequeña paga 2.7 % de costos y la grande 4.1 %. Se agotan los 3 ciclos |
 | 2026-12-24 | Fase 5.4 — Test sellado y reporte | ✅ | EXP-012: +10.4 % (Sharpe 0.63 ± 0.71) contra +5.8 % de buy & hold. Cumple los criterios en el test, pero no los cumplió en validación: el resultado no es positivo. Fin de la Fase 5 |
 | 2026-12-24 | Fase 6.1 — Exportador a Pine | ✅ | `export_pine.py` genera `pine/neuroevo_usdjpy.pine`. Un intérprete ejecuta sus líneas en los tests y decide igual que el simulador. EXP-013: con las limitaciones de Pine, la posición coincide en el 99.7 % de las velas de validación. Falta compilarlo en TradingView (6.2) |
+| 2026-12-25 | Fase 6.2 — Paridad con TradingView | ✅ | EXP-014: pasan las 4 pruebas en 506 velas de `OANDA:USDJPY`. Misma posición en el 97.2 %, y el gráfico muestra el precio medio. Fase 6 terminada; sigue la Fase 7 |
 
 ---
 
@@ -346,3 +347,4 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-24 | v1.14: la candidata conserva R2 con k = 3, leído de la copia de EXP-004 | Son las reglas con las que se validó. Es una excepción a leer siempre `configs/session_rules.yaml`, solo para esta evaluación |
 | 2026-12-24 | v1.15: el resultado no se declara positivo, aunque el test pasa | La regla de cumplir en validación y en test se fijó antes. Cambiarla después de ver el número sería elegir la suerte |
 | 2026-12-24 | v1.16: costo fijo de 0.6 pips por lado en Pine | Medio spread medio al ejecutar en validación (0.37) más 0.2 de deslizamiento, redondeado a pasos de 0.1 |
+| 2026-12-25 | v1.17: la paridad se compara con noviembre de 2026, que es del test ya abierto | La cuenta gratis solo muestra unos 10 meses de historia, todos dentro del test. Solo se comparan decisiones: no se mide ganancia ni se cambia el modelo |

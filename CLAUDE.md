@@ -63,6 +63,7 @@ neuroevo-usdjpy/
 │   ├── training.py       # entrenar una semilla, particiones del walk-forward
 │   ├── evaluate.py       # métricas, marea y habilidad
 │   ├── export_pine.py    # genera pine/neuroevo_usdjpy.pine
+│   ├── parity.py         # prueba de paridad con TradingView
 │   └── live/             # Ruta B (Fase 8)
 ├── scripts/              # download_data.py, train.py, walkforward.py, random_test.py …
 ├── notebooks/            # exploración (no lógica de producción)
@@ -89,6 +90,7 @@ python scripts/swap_test.py --config configs/exp008.yaml
 python scripts/final_test.py --config configs/exp012.yaml   # ensayo; --open-test abre el test una sola vez
 python scripts/export_pine.py --config configs/pine.yaml
 python scripts/pine_twin.py --config configs/exp013.yaml
+python scripts/export_parity.py --config configs/parity.yaml
 ```
 
 ## Formato de cada experimento

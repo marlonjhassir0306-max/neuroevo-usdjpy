@@ -45,6 +45,14 @@ if barstate.isfirst
 clip(float x) => math.max(-5.0, math.min(5.0, x))
 tanh(float x) => 1.0 - 2.0 / (1.0 + math.exp(2.0 * x))
 
+// Puntajes de largo, fuera y corto. `x` son las 16 entradas y un 1 para el sesgo.
+network(array<float> x) =>
+    array<float> hidden = matrix.mult(hiddenLayer, x)
+    for i = 0 to array.size(hidden) - 1
+        array.set(hidden, i, tanh(array.get(hidden, i)))
+    array.push(hidden, 1.0)
+    matrix.mult(outputLayer, hidden)
+
 // --- Entradas 1 a 14: precio y hora ---
 float range1 = ta.tr(true)
 float atr = ta.rma(range1, 14)
@@ -86,11 +94,7 @@ float scoreLong = na
 float scoreFlat = na
 float scoreShort = na
 if ready
-    array<float> hidden = matrix.mult(hiddenLayer, array.from(x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, 1.0))
-    for i = 0 to array.size(hidden) - 1
-        array.set(hidden, i, tanh(array.get(hidden, i)))
-    array.push(hidden, 1.0)
-    array<float> scores = matrix.mult(outputLayer, hidden)
+    array<float> scores = network(array.from(x1, x2, x3, x4, x5, x6, x7, x8, x9, x10, x11, x12, x13, x14, x15, x16, 1.0))
     scoreLong := array.get(scores, 0)
     scoreFlat := array.get(scores, 1)
     scoreShort := array.get(scores, 2)

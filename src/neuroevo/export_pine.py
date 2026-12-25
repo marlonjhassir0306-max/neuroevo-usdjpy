@@ -71,8 +71,11 @@ def _rules(rules: SessionRules, minutes: int) -> str:
     return f"bool entryBlocked = {blocked}  // R1\nbool mustClose = {close}  // R3"
 
 
-def pine_script(genome: np.ndarray, rules: SessionRules, config: PineConfig) -> str:
-    """El código completo de la estrategia para una sola red."""
+def pine_script(
+    genome: np.ndarray, rules: SessionRules, config: PineConfig,
+    title: str = "Neuroevolución USD/JPY", script: str = "export_pine.py", extra: str = "",
+) -> str:
+    """El código completo de la estrategia para una sola red. `extra` va al final."""
     layers = split_genomes(np.atleast_2d(genome))
     if len(layers.hidden_bias) != 1:
         raise ValueError("Se exporta una sola red")
@@ -86,11 +89,11 @@ def pine_script(genome: np.ndarray, rules: SessionRules, config: PineConfig) -> 
         f'plot(x{k + 1}, "{k + 1:02d} {name}", display = display.data_window)'
         for k, name in enumerate(names))
     return f"""//@version=6
-// Archivo generado por scripts/export_pine.py: no editar a mano.
+// Archivo generado por scripts/{script}: no editar a mano.
 // Red: {config.source}, {n_inputs} entradas, {n_hidden} neuronas ocultas y 3 salidas.
 // Proyecto de aprendizaje: solo Strategy Tester y cuentas demo, nunca dinero real.
 // No incluye el filtro de spread (R2) ni los intereses nocturnos.
-strategy("Neuroevolución USD/JPY", overlay = true, initial_capital = {config.capital},
+strategy("{title}", overlay = true, initial_capital = {config.capital},
      currency = currency.USD, default_qty_type = strategy.fixed,
      default_qty_value = {config.capital}, pyramiding = 0, slippage = {config.ticks},
      commission_value = 0, margin_long = {config.margin_percent},
@@ -118,6 +121,14 @@ if barstate.isfirst
 
 clip(float x) => math.max(-{_number(LIMIT)}, math.min({_number(LIMIT)}, x))
 tanh(float x) => 1.0 - 2.0 / (1.0 + math.exp(2.0 * x))
+
+// Puntajes de largo, fuera y corto. `x` son las {n_inputs} entradas y un 1 para el sesgo.
+network(array<float> x) =>
+    array<float> hidden = matrix.mult(hiddenLayer, x)
+    for i = 0 to array.size(hidden) - 1
+        array.set(hidden, i, tanh(array.get(hidden, i)))
+    array.push(hidden, 1.0)
+    matrix.mult(outputLayer, hidden)
 
 // --- Entradas 1 a 14: precio y hora ---
 float range1 = ta.tr(true)
@@ -153,11 +164,7 @@ float scoreLong = na
 float scoreFlat = na
 float scoreShort = na
 if ready
-    array<float> hidden = matrix.mult(hiddenLayer, array.from({inputs}, 1.0))
-    for i = 0 to array.size(hidden) - 1
-        array.set(hidden, i, tanh(array.get(hidden, i)))
-    array.push(hidden, 1.0)
-    array<float> scores = matrix.mult(outputLayer, hidden)
+    array<float> scores = network(array.from({inputs}, 1.0))
     scoreLong := array.get(scores, 0)
     scoreFlat := array.get(scores, 1)
     scoreShort := array.get(scores, 2)
@@ -182,7 +189,7 @@ plot(scoreLong, "puntaje largo", display = display.data_window)
 plot(scoreFlat, "puntaje fuera", display = display.data_window)
 plot(scoreShort, "puntaje corto", display = display.data_window)
 plot(decision, "decisión de la red", display = display.data_window)
-"""
+{extra}"""
 
 
 def close_time_mask(

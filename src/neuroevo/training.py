@@ -39,7 +39,7 @@ def load_market(
     """Velas, entradas y reglas de una partición, con las particiones anteriores como historia.
 
     Con `rates`, la carpeta de las tasas de interés, también incluye el swap.
-    `unlock_sealed` abre el test: solo lo usa `scripts/final_test.py`.
+    `unlock_sealed` abre el test: solo lo usan `final_test.py` y la prueba de paridad.
     """
     minutes = AGGREGATED_MINUTES[timeframe]
     candles = load_candles(processed, pair, timeframe, partition, unlock_sealed)
