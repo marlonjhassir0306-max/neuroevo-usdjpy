@@ -2,7 +2,7 @@
 
 > **Fuente única de verdad del proyecto.** Si algo en el código o en una conversación contradice este archivo, este archivo gana hasta que se actualice explícitamente (ver §11 Registro de decisiones).
 
-- **Versión:** 1.17 (prueba de paridad con TradingView)
+- **Versión:** 1.18 (protocolo de la validación en TradingView)
 - **Fecha:** 2026-12-25
 - **Autor:** Marlon (con Claude como tutor y par de programación)
 
@@ -217,7 +217,10 @@ Cada fase tiene: **conceptos a aprender → entregables → criterio de terminad
 
 ### Fase 7 — Validación en TradingView (Ruta A)
 - Strategy Tester con comisión y deslizamiento configurados. TradingView hace backtest sobre un solo precio, así que el spread se modela como deslizamiento o comisión.
-- Forward test en tiempo real: dejar la estrategia en el gráfico y registrar resultados semanales durante 4–6 semanas, o hasta tener ≥ 50 operaciones.
+- **7.1 Cuentas (v1.18, EXP-015):** el script muestra una tabla de operaciones y ganancia por mes, y se compara con Python de febrero a noviembre de 2026. Son meses del test ya abierto: solo se revisa que ambos sumen igual. Tolerancias medidas en validación: total ≤ 15 operaciones y ≤ 622 pips de diferencia; en las operaciones con las mismas horas, diferencia media < 0.5 pips.
+- **7.2 Forward test (v1.18):** 6 semanas fijas, del domingo 2026-12-27 al viernes 2027-02-05, sin parar antes ni alargar. Cuentan las operaciones que se abren después del inicio. La misma tabla las muestra por semana y Marlon guarda una captura cada fin de semana. Los números de las semanas pasadas no deben cambiar. No hace falta dejar el equipo encendido: la estrategia solo usa velas cerradas y TradingView la recalcula al abrir. El modelo no se cambia.
+- **7.3 Reporte:** se descargan los precios de esas semanas, se simulan en Python y se comparan.
+- **Predicciones (2026-12-25, antes de empezar):** Marlon, una ganancia pequeña. Claude, unas 50 operaciones, cerca del 50 % de aciertos y un resultado entre −$35 y +$62 por cada $1000.
 - **Terminado cuando:** hay un reporte comparando backtest de Python, Strategy Tester y forward test.
 - ⛔ **Puerta 2** (§8).
 
@@ -253,7 +256,11 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 
 **Experimento de control H1:** mismo pipeline en velas de 1 hora. En M15 y M30 el movimiento promedio por vela es pequeño comparado con el spread, así que los costos pesan más. H1 sirve para medir cuánto de lo que se gana o pierde viene de la temporalidad.
 
-**Puerta 2 (después de la Fase 7)** — el forward test no se desvía del backtest más de lo que explicaría el azar (comparar con la distribución de bootstrap del backtest).
+**Puerta 2 (después de la Fase 7)** — el forward test no se desvía del backtest más de lo que explicaría el azar. Se pasa si se cumplen las dos (v1.18, fijadas antes de empezar):
+1. TradingView y Python tienen la misma posición en ≥ 90 % de las velas de esas semanas;
+2. la ganancia sin swap queda entre −$41 y +$61 por cada $1000, el 90 % central de 6 semanas al azar de la validación (EXP-015).
+
+Pasarla significa que el modelo se comporta como se esperaba, no que gane: 6 semanas son muy pocas para saberlo.
 
 ---
 
@@ -348,3 +355,6 @@ Si el resultado es negativo, se documenta y se **continúa igual a las Fases 6�
 | 2026-12-24 | v1.15: el resultado no se declara positivo, aunque el test pasa | La regla de cumplir en validación y en test se fijó antes. Cambiarla después de ver el número sería elegir la suerte |
 | 2026-12-24 | v1.16: costo fijo de 0.6 pips por lado en Pine | Medio spread medio al ejecutar en validación (0.37) más 0.2 de deslizamiento, redondeado a pasos de 0.1 |
 | 2026-12-25 | v1.17: la paridad se compara con noviembre de 2026, que es del test ya abierto | La cuenta gratis solo muestra unos 10 meses de historia, todos dentro del test. Solo se comparan decisiones: no se mide ganancia ni se cambia el modelo |
+| 2026-12-25 | v1.18: el forward test dura 6 semanas fijas | "4–6 semanas o 50 operaciones" dejaría elegir cuándo parar, por ejemplo tras una buena racha |
+| 2026-12-25 | v1.18: las cuentas se comparan con febrero a noviembre de 2026, del test ya abierto | Es la historia que muestra la cuenta gratis. Solo se revisa la suma: el modelo no cambia |
+| 2026-12-25 | v1.18: comparar también operación por operación | La tolerancia del total es de 622 pips, porque unas pocas operaciones distintas lo mueven mucho: no detectaría un costo mal puesto |

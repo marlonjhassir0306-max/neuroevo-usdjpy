@@ -135,3 +135,124 @@ plot(scoreLong, "puntaje largo", display = display.data_window)
 plot(scoreFlat, "puntaje fuera", display = display.data_window)
 plot(scoreShort, "puntaje corto", display = display.data_window)
 plot(decision, "decisión de la red", display = display.data_window)
+
+// --- Cuentas por periodo: operaciones cerradas, con costos y sin intereses nocturnos ---
+var array<string> rowNames = array.new<string>()
+var array<int> rowStarts = array.new<int>()
+var array<int> rowEnds = array.new<int>()
+var array<int> rowGroups = array.new<int>()
+var int readyTime = na  // desde aquí la red ya olvidó que empezó sin posición
+if barstate.isfirst
+    array.push(rowNames, "2026-02")
+    array.push(rowStarts, 1769922000000)
+    array.push(rowEnds, 1772341200000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "2026-03")
+    array.push(rowStarts, 1772341200000)
+    array.push(rowEnds, 1775016000000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "2026-04")
+    array.push(rowStarts, 1775016000000)
+    array.push(rowEnds, 1777608000000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "2026-05")
+    array.push(rowStarts, 1777608000000)
+    array.push(rowEnds, 1780286400000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "2026-06")
+    array.push(rowStarts, 1780286400000)
+    array.push(rowEnds, 1782878400000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "2026-07")
+    array.push(rowStarts, 1782878400000)
+    array.push(rowEnds, 1785556800000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "2026-08")
+    array.push(rowStarts, 1785556800000)
+    array.push(rowEnds, 1788235200000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "2026-09")
+    array.push(rowStarts, 1788235200000)
+    array.push(rowEnds, 1790827200000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "2026-10")
+    array.push(rowStarts, 1790827200000)
+    array.push(rowEnds, 1793505600000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "2026-11")
+    array.push(rowStarts, 1793505600000)
+    array.push(rowEnds, 1796101200000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "Total 10 meses")
+    array.push(rowStarts, 1769922000000)
+    array.push(rowEnds, 1796101200000)
+    array.push(rowGroups, 1769922000000)
+    array.push(rowNames, "Semana 1 (desde 27-12)")
+    array.push(rowStarts, 1798347600000)
+    array.push(rowEnds, 1798952400000)
+    array.push(rowGroups, 1798347600000)
+    array.push(rowNames, "Semana 2 (desde 03-01)")
+    array.push(rowStarts, 1798952400000)
+    array.push(rowEnds, 1799557200000)
+    array.push(rowGroups, 1798347600000)
+    array.push(rowNames, "Semana 3 (desde 10-01)")
+    array.push(rowStarts, 1799557200000)
+    array.push(rowEnds, 1800162000000)
+    array.push(rowGroups, 1798347600000)
+    array.push(rowNames, "Semana 4 (desde 17-01)")
+    array.push(rowStarts, 1800162000000)
+    array.push(rowEnds, 1800766800000)
+    array.push(rowGroups, 1798347600000)
+    array.push(rowNames, "Semana 5 (desde 24-01)")
+    array.push(rowStarts, 1800766800000)
+    array.push(rowEnds, 1801371600000)
+    array.push(rowGroups, 1798347600000)
+    array.push(rowNames, "Semana 6 (desde 31-01)")
+    array.push(rowStarts, 1801371600000)
+    array.push(rowEnds, 1801976400000)
+    array.push(rowGroups, 1798347600000)
+    array.push(rowNames, "Total 6 semanas")
+    array.push(rowStarts, 1798347600000)
+    array.push(rowEnds, 1801976400000)
+    array.push(rowGroups, 1798347600000)
+if bar_index == 800
+    readyTime := time
+
+var table ledger = table.new(position.middle_center, 5, 19, border_width = 1, border_color = color.gray)
+if barstate.islast
+    table.cell(ledger, 0, 0, "Periodo", bgcolor = color.silver)
+    table.cell(ledger, 1, 0, "Operaciones", bgcolor = color.silver)
+    table.cell(ledger, 2, 0, "Aciertos", bgcolor = color.silver)
+    table.cell(ledger, 3, 0, "Pips", bgcolor = color.silver)
+    table.cell(ledger, 4, 0, "Dólares", bgcolor = color.silver)
+    int r = 0
+    while r < array.size(rowNames)
+        int rowStart = array.get(rowStarts, r)
+        int rowEnd = array.get(rowEnds, r)
+        int rowGroup = array.get(rowGroups, r)
+        int trades = 0
+        int wins = 0
+        float pips = 0.0
+        float dollars = 0.0
+        int i = 0
+        while i < strategy.closedtrades
+            int closedAt = strategy.closedtrades.exit_time(i)
+            if closedAt >= rowStart and closedAt < rowEnd and strategy.closedtrades.entry_time(i) >= rowGroup
+                float gain = math.sign(strategy.closedtrades.size(i)) * (strategy.closedtrades.exit_price(i) - strategy.closedtrades.entry_price(i)) / PIP
+                trades += 1
+                wins += gain > 0 ? 1 : 0
+                pips += gain
+                dollars += strategy.closedtrades.profit(i)
+            i += 1
+        bool missing = na(readyTime) or readyTime > rowStart
+        bool waiting = timenow < rowStart
+        bool running = not waiting and timenow < rowEnd
+        string note = waiting ? " · no empieza" : missing ? " · falta historia" : running ? " · en curso" : ""
+        bool show = not waiting and not missing
+        color shade = running ? color.yellow : color.white
+        table.cell(ledger, 0, r + 1, array.get(rowNames, r) + note, text_halign = text.align_left, bgcolor = shade)
+        table.cell(ledger, 1, r + 1, show ? str.tostring(trades) : "-", bgcolor = shade)
+        table.cell(ledger, 2, r + 1, show ? str.tostring(wins) : "-", bgcolor = shade)
+        table.cell(ledger, 3, r + 1, show ? str.tostring(pips, "0.0") : "-", bgcolor = shade)
+        table.cell(ledger, 4, r + 1, show ? str.tostring(dollars, "0.00") : "-", bgcolor = shade)
+        r += 1

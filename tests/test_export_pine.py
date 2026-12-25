@@ -13,6 +13,7 @@ from neuroevo.backtest import run_backtest
 from neuroevo.export_pine import PineConfig, close_time_mask, pine_script, single_price_market
 from neuroevo.features import WARMUP, ema, price_features, rma, true_range
 from neuroevo.fitness import Market
+from neuroevo.ledger import ledger_block
 from neuroevo.network import network_policy, random_population
 from neuroevo.rules import execution_mask, load_rules
 
@@ -181,11 +182,12 @@ def test_mask_equals_the_original_without_gaps() -> None:
 def test_saved_script_is_up_to_date() -> None:
     import sys
     sys.path.insert(0, str(ROOT / "scripts"))
-    from export_pine import load_export
+    from export_pine import load_export, load_periods
     genome, settings, config = load_export(ROOT / "configs" / "pine.yaml")
     rules = load_rules(ROOT / config["session_rules"])
     saved = (ROOT / config["output"]).read_text(encoding="utf-8")
-    assert saved == pine_script(genome, rules, settings)
+    months, weeks = load_periods(config)
+    assert saved == pine_script(genome, rules, settings, extra=ledger_block(months + weeks))
 
 
 def test_bad_costs_are_rejected() -> None:

@@ -64,6 +64,7 @@ neuroevo-usdjpy/
 │   ├── evaluate.py       # métricas, marea y habilidad
 │   ├── export_pine.py    # genera pine/neuroevo_usdjpy.pine
 │   ├── parity.py         # prueba de paridad con TradingView
+│   ├── ledger.py         # cuentas por mes y semana, en Python y en Pine
 │   └── live/             # Ruta B (Fase 8)
 ├── scripts/              # download_data.py, train.py, walkforward.py, random_test.py …
 ├── notebooks/            # exploración (no lógica de producción)
@@ -91,6 +92,7 @@ python scripts/final_test.py --config configs/exp012.yaml   # ensayo; --open-tes
 python scripts/export_pine.py --config configs/pine.yaml
 python scripts/pine_twin.py --config configs/exp013.yaml
 python scripts/export_parity.py --config configs/parity.yaml
+python scripts/compare_ledger.py --config configs/exp015.yaml
 ```
 
 ## Formato de cada experimento

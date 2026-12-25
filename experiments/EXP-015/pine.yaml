@@ -1,0 +1,16 @@
+# Exportación a Pine Script (PLAN.md §7, Fase 6). Genera pine/neuroevo_usdjpy.pine.
+candidate: {source: EXP-004, seed: 1}  # la red congelada de la Fase 5.4
+timeframe: H1
+session_rules: configs/session_rules.yaml  # R1 y R3; R2 no existe en Pine
+output: pine/neuroevo_usdjpy.pine
+
+# Medidos con las ejecuciones de la candidata en validación: spread medio de 0.74 pips
+# (0.37 por lado) más 0.2 de deslizamiento. Al cierre de la vela, la mediana es 0.6.
+half_spread_pips: 0.3
+cost_pips: 0.6  # por lado
+
+# Tabla de cuentas (Fase 7), en días de Nueva York. Los meses son del test ya abierto: solo
+# se revisa que TradingView y Python sumen igual. Las semanas son la prueba en vivo.
+ledger:
+  months: {first: 2026-02, last: 2026-11}
+  forward: {start: "2026-12-27", weeks: 6}

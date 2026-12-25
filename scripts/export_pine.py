@@ -12,6 +12,7 @@ import yaml
 
 from neuroevo.data import AGGREGATED_MINUTES
 from neuroevo.export_pine import PineConfig, pine_script
+from neuroevo.ledger import Period, ledger_block, month_periods, week_periods
 from neuroevo.rules import load_rules
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,11 +30,19 @@ def load_export(path: Path) -> tuple[np.ndarray, PineConfig, dict]:
     return genome, settings, config
 
 
+def load_periods(config: dict) -> tuple[list[Period], list[Period]]:
+    """Los meses que se comparan con Python y las semanas de la prueba en vivo."""
+    chosen = config["ledger"]
+    return month_periods(**chosen["months"]), week_periods(**chosen["forward"])
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--config", type=Path, required=True)
     genome, settings, config = load_export(parser.parse_args().config)
-    text = pine_script(genome, load_rules(ROOT / config["session_rules"]), settings)
+    months, weeks = load_periods(config)
+    text = pine_script(genome, load_rules(ROOT / config["session_rules"]), settings,
+                       extra=ledger_block(months + weeks))
     path = ROOT / config["output"]
     path.parent.mkdir(exist_ok=True)
     path.write_text(text, encoding="utf-8", newline="\n")

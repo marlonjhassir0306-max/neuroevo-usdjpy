@@ -1,0 +1,19 @@
+# EXP-015: comparar las cuentas de TradingView y Python (PLAN.md §7, Fase 7.1).
+experiment: EXP-015
+pine: configs/pine.yaml  # la red, los costos, las reglas y los periodos
+pair: USDJPY
+
+# Tolerancias, medidas en validación antes de ver la tabla de TradingView. Se repite la
+# simulación con precios movidos al azar, como difieren los de TradingView y Dukascopy.
+tolerance:
+  noise_pips: 0.42  # dispersión medida en EXP-014
+  repeats: 100
+  level: 0.95
+  seed: 0
+  workers: 4  # procesos a la vez; no cambia el resultado
+
+# Rango normal de 6 semanas para la Puerta 2: semanas de validación elegidas al azar.
+forward_range:
+  draws: 100000
+  level: 0.90
+  seed: 0
